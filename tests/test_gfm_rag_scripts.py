@@ -54,12 +54,12 @@ def test_stage3_qa_inference_uses_current_inputs() -> None:
     assert "dataset.data_name=" not in content
 
 
-def test_stage3_qa_ircot_inference_uses_nested_dataset_cfg_keys() -> None:
+def test_stage3_qa_ircot_inference_passes_dataset_root_and_name() -> None:
     content = read_script("stage3_qa_ircot_inference.sh")
 
     assert "python -m gfmrag.workflow.qa_ircot_inference" in content
-    assert "dataset.cfgs.root=" in content
-    assert "dataset.cfgs.data_name=" in content
+    assert "dataset.root=${DATA_ROOT}" in content
+    assert "dataset.data_name=${DATA_NAME}_test" in content
     assert "graph_retriever.model_path=" in content
-    assert "dataset.root=" not in content
-    assert "dataset.data_name=" not in content
+    assert "dataset.cfgs.root=" not in content
+    assert "dataset.cfgs.data_name=" not in content
