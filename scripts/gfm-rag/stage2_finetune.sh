@@ -1,5 +1,5 @@
 # Large scale fine-tuning
-DATA_ROOT="data"
+DATA_ROOT="${DATA_ROOT:-data}"
 N_GPU=8
 N_EPOCH=15
 BATCH_SIZE=4
@@ -22,7 +22,6 @@ HYDRA_FULL_ERROR=1 torchrun --nproc_per_node=${N_GPU} -m gfmrag.workflow.sft_tra
 
 # Retrieval evaluation
 N_GPU=4
-DATA_ROOT="data"
 CHECKPOINT="rmanluo/GFM-RAG-8M" # Or the path to your checkpoints
 HYDRA_FULL_ERROR=1 torchrun --nproc_per_node=${N_GPU} -m gfmrag.workflow.sft_training \
     load_model_from_pretrained=${CHECKPOINT} \

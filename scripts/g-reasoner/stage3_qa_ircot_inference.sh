@@ -1,6 +1,6 @@
 # !/bin/bash
 N_GPU=1
-DATA_ROOT="data"
+DATA_ROOT="${DATA_ROOT:-data}"
 DATA_NAME="2wikimultihopqa" # hotpotqa musique 2wikimultihopqa
 LLM="gpt-4o-mini"
 MAX_STEPS=3

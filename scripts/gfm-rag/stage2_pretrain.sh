@@ -1,6 +1,6 @@
 # Large scale pretraining on the KG-index
 N_GPU=8
-DATA_ROOT="data"
+DATA_ROOT="${DATA_ROOT:-data}"
 N_EPOCH=1
 BATCH_PER_EPOCH=30000
 START_N=0

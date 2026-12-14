@@ -16,6 +16,41 @@ Reproduce the paper results for [GFM-RAG](https://www.arxiv.org/abs/2502.01113) 
 
 ## Dataset Download
 
+### Selective download from Hugging Face
+
+Download from [GFM-RAG-Data](https://huggingface.co/datasets/rmanluo/GFM-RAG-Data)
+with the `hf` CLI on your PATH. Run the following commands from the repository root.
+Choose either a single test benchmark or all three. Training is a separate download.
+
+```bash
+# Choose one test benchmark
+python scripts/download_data.py --model gfm-rag --split test --dataset hotpotqa
+
+# Or download the three test benchmarks
+python scripts/download_data.py --model gfm-rag --split test
+
+# Add the training archive separately
+python scripts/download_data.py --model gfm-rag --split train
+```
+
+Each training archive includes 279 shards. The default fine-tuning scripts
+select the first 20 shards of each benchmark.
+For a fresh install, `--split all` selects training and testing for this model.
+The test filter accepts `hotpotqa`, `musique`, or `2wikimultihopqa`.
+The downloader refuses to replace existing datasets. Use `--output-dir DIR`
+to install under `DIR/gfm-rag` or `--revision SHA` to pin a Hub commit.
+The shell scripts use `data` unless you set the following variable.
+
+```bash
+export DATA_ROOT=data/gfm-rag
+```
+
+The Hugging Face dataset includes Stage 1 CSV graphs for all three test sets.
+The original OneDrive test graphs under `gfm-rag/legacy/test/` use the
+older `kg.txt` layout for the `gfm-rag` branch.
+
+### OneDrive
+
 Download the testing split and full training data from [OneDrive](https://1drv.ms/f/c/cb4bbdfe5951d1a1/IgDTnyNJiiAPTJKqY1KizEVMAQ1jX5wAf94YMlF-VyLvscI?e=bgp0Yv) and place them under the `data/` directory:
 
 !!! note "Dataset Format"
@@ -24,20 +59,18 @@ Download the testing split and full training data from [OneDrive](https://1drv.m
 ```text
 data/
 ├── 2wikimultihopqa_test/
-│   ├── processed/stage1/    # Pre-built graph index (provided)
+│   ├── processed/stage1/    # Legacy graph index
 │   └── raw/
 ├── hotpotqa_test/
-│   ├── processed/stage1/    # Pre-built graph index (provided)
+│   ├── processed/stage1/    # Legacy graph index
 │   └── raw/
 ├── hotpotqa_train_example/
 │   ├── processed/stage1/
 │   └── raw/
 └── musique_test/
-    ├── processed/stage1/    # Pre-built graph index (provided)
+    ├── processed/stage1/    # Legacy graph index
     └── raw/
 ```
-
-> The `processed/stage1/` directories for the test sets are pre-built and provided in the download. You only need to run Stage 1 if you are indexing training data or a custom dataset.
 
 ## Scripts To Run
 
@@ -55,7 +88,7 @@ data/
 
 This stage extracts entities and relations from raw documents using LLM-based NER and OpenIE, then constructs a knowledge graph.
 
-**Output**: `data/<data_name>/processed/stage1/` containing `nodes.csv`, `relations.csv`, `edges.csv`, `train.json`, `test.json`.
+**Output**: `${DATA_ROOT}/<data_name>/processed/stage1/` containing `nodes.csv`, `relations.csv`, `edges.csv`, `train.json`, `test.json`.
 
 ### Index Test Datasets
 
@@ -68,7 +101,7 @@ The script runs indexing for all three test sets and all training data shards (2
 ```bash
 # Test datasets (single GPU, no training data needed)
 N_GPU=1
-DATA_ROOT="data"
+DATA_ROOT="${DATA_ROOT:-data}"
 DATA_NAME_LIST="hotpotqa_test 2wikimultihopqa_test musique_test"
 for DATA_NAME in ${DATA_NAME_LIST}; do
    HYDRA_FULL_ERROR=1 python -m gfmrag.workflow.index_dataset \
@@ -89,8 +122,6 @@ for i in $(seq ${START_N} ${END_N}); do
 done
 ```
 
-> The pre-built test set indexes are included in the download — you can skip indexing test sets and go directly to Stage 2 fine-tuning or Stage 3 evaluation.
-
 ### Default Indexing Components
 
 The default config uses:
@@ -104,7 +135,7 @@ To override a component:
 
 ```bash
 python -m gfmrag.workflow.index_dataset \
-    dataset.root=data \
+    dataset.root=${DATA_ROOT:-data} \
     dataset.data_name=hotpotqa_test \
     ner_model=llm_ner_model \
     el_model=colbert_el_model
@@ -124,7 +155,7 @@ Equivalent command (8 GPUs, 1 epoch, 30,000 steps per epoch):
 
 ```bash
 N_GPU=8
-DATA_ROOT="data"
+DATA_ROOT="${DATA_ROOT:-data}"
 # Builds a comma-separated list: hotpotqa_train0,...,2wikimultihopqa_train19
 HYDRA_FULL_ERROR=1 torchrun --nproc-per-node=${N_GPU} -m gfmrag.workflow.kgc_training \
     datasets.train_names=[${TRAIN_DATA_NAME_LIST}] \
@@ -153,7 +184,7 @@ Equivalent command (8 GPUs, 15 epochs):
 
 ```bash
 N_GPU=8
-DATA_ROOT="data"
+DATA_ROOT="${DATA_ROOT:-data}"
 HYDRA_FULL_ERROR=1 torchrun --nproc_per_node=${N_GPU} -m gfmrag.workflow.sft_training \
     datasets.train_names=[${TRAIN_DATA_NAME_LIST}] \
     datasets.cfgs.root=${DATA_ROOT} \
@@ -169,7 +200,7 @@ To evaluate a pre-trained checkpoint (e.g., `rmanluo/GFM-RAG-8M`) without traini
 
 ```bash
 N_GPU=4
-DATA_ROOT="data"
+DATA_ROOT="${DATA_ROOT:-data}"
 CHECKPOINT="rmanluo/GFM-RAG-8M"  # or path to local checkpoint
 HYDRA_FULL_ERROR=1 torchrun --nproc_per_node=${N_GPU} -m gfmrag.workflow.sft_training \
     load_model_from_pretrained=${CHECKPOINT} \
@@ -199,7 +230,7 @@ The script expects two paths produced by Stage 2:
 DATA_NAME="hotpotqa"   # hotpotqa | musique | 2wikimultihopqa
 LLM="gpt-4o-mini"
 RETRIEVED_RESULT_PATH="outputs/qa_finetune/latest/predictions_${DATA_NAME}_test.json"
-NODE_PATH="data/${DATA_NAME}_test/processed/stage1/nodes.csv"
+NODE_PATH="${DATA_ROOT:-data}/${DATA_NAME}_test/processed/stage1/nodes.csv"
 
 HYDRA_FULL_ERROR=1 python -m gfmrag.workflow.qa \
     qa_prompt=${DATA_NAME} \
@@ -219,7 +250,7 @@ HYDRA_FULL_ERROR=1 python -m gfmrag.workflow.qa \
 python -m gfmrag.workflow.qa \
     qa_prompt=hotpotqa qa_evaluator=hotpotqa \
     test.retrieved_result_path=outputs/qa_finetune/latest/predictions_hotpotqa_test.json \
-    test.node_path=data/hotpotqa_test/processed/stage1/nodes.csv
+    test.node_path=${DATA_ROOT:-data}/hotpotqa_test/processed/stage1/nodes.csv
 ```
 
 **MuSiQue**
@@ -227,7 +258,7 @@ python -m gfmrag.workflow.qa \
 python -m gfmrag.workflow.qa \
     qa_prompt=musique qa_evaluator=musique \
     test.retrieved_result_path=outputs/qa_finetune/latest/predictions_musique_test.json \
-    test.node_path=data/musique_test/processed/stage1/nodes.csv
+    test.node_path=${DATA_ROOT:-data}/musique_test/processed/stage1/nodes.csv
 ```
 
 **2WikiMultihopQA**
@@ -235,7 +266,7 @@ python -m gfmrag.workflow.qa \
 python -m gfmrag.workflow.qa \
     qa_prompt=2wikimultihopqa qa_evaluator=2wikimultihopqa \
     test.retrieved_result_path=outputs/qa_finetune/latest/predictions_2wikimultihopqa_test.json \
-    test.node_path=data/2wikimultihopqa_test/processed/stage1/nodes.csv
+    test.node_path=${DATA_ROOT:-data}/2wikimultihopqa_test/processed/stage1/nodes.csv
 ```
 
 **Output**: `outputs/qa_inference/<date>/<time>/prediction.jsonl`
@@ -259,7 +290,7 @@ MODEL_PATH="rmanluo/GFM-RAG-8M"
 MAX_STEPS=3
 
 python -m gfmrag.workflow.qa_ircot_inference \
-    dataset.root=data \
+    dataset.root=${DATA_ROOT:-data} \
     dataset.data_name=${DATA_NAME}_test \
     graph_retriever.model_path=${MODEL_PATH} \
     llm.model_name_or_path=${LLM} \
@@ -318,7 +349,7 @@ python -m gfmrag.workflow.experiments.visualize_path \
 
 | Stage | Output Location | Contents |
 |-------|----------------|---------|
-| Stage 1 | `data/<data_name>/processed/stage1/` | `nodes.csv`, `relations.csv`, `edges.csv`, `train.json`, `test.json` |
+| Stage 1 | `${DATA_ROOT}/<data_name>/processed/stage1/` | `nodes.csv`, `relations.csv`, `edges.csv`, `train.json`, `test.json` |
 | Stage 2 (train) | `outputs/qa_finetune/<date>/<time>/` | Model checkpoints, training logs |
 | Stage 2 (eval) | `outputs/qa_finetune/<date>/<time>/` | `predictions_<data_name>.json` per dataset |
 | Stage 3a | `outputs/qa_inference/<date>/<time>/` | `prediction.jsonl` with answers and scores |
@@ -328,7 +359,6 @@ python -m gfmrag.workflow.experiments.visualize_path \
 
 ## Notes
 
-- **Pre-built indexes**: The test set `processed/stage1/` directories are included in the provided download. You do not need to run Stage 1 for test sets.
 - **Released checkpoint**: `rmanluo/GFM-RAG-8M` can be loaded directly for retrieval evaluation and IRCoT inference, skipping Stage 2 training.
 - **Stage 2 produces Stage 3a inputs**: The QA script requires `predictions_<data_name>.json` from Stage 2 and a matching `nodes.csv` from `processed/stage1/`. The path `outputs/qa_finetune/latest/` is a symlink to the most recent run.
 - **HYDRA_FULL_ERROR=1**: Set this variable to get full Python tracebacks instead of truncated Hydra error messages, which is useful for debugging.

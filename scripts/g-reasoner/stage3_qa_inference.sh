@@ -1,5 +1,5 @@
 # QA inference from retrieved documents
-DATA_ROOT="data"
+DATA_ROOT="${DATA_ROOT:-data}"
 DATA_NAME="2wikimultihopqa"
 LLM="gpt-4o-mini"
 DOC_TOP_K=5

@@ -1,6 +1,6 @@
 # Retrieval evaluation
 N_GPU=2
-DATA_ROOT="data"
+DATA_ROOT="${DATA_ROOT:-data}"
 CHECKPOINT="rmanluo/G-reasoner-34M"
 
 HYDRA_FULL_ERROR=1 torchrun --nproc_per_node=${N_GPU} -m gfmrag.workflow.sft_training \

@@ -1,5 +1,5 @@
 # Build the index for evaluation datasets
-DATA_ROOT="data"
+DATA_ROOT="${DATA_ROOT:-data}"
 DATA_NAME_LIST="hotpotqa_test_v2 musique_test 2wikimultihopqa_test"
 for DATA_NAME in ${DATA_NAME_LIST}; do
     python -m gfmrag.workflow.index_dataset \
@@ -12,7 +12,6 @@ done
 
 # Build the index for training datasets
 N_GPU=1
-DATA_ROOT="data"
 DATA_NAME_LIST="hotpotqa_train musique_train 2wikimultihopqa_train" #
 START_N=0
 END_N=19

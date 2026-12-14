@@ -15,6 +15,41 @@ Reproduce the paper results for [G-Reasoner](https://arxiv.org/abs/2509.24276) u
 
 ## Dataset Download
 
+### Selective download from Hugging Face
+
+Download from [GFM-RAG-Data](https://huggingface.co/datasets/rmanluo/GFM-RAG-Data)
+with the `hf` CLI on your PATH. Run the following commands from the repository root.
+Choose either a single test benchmark or all three. Training is a separate download.
+
+```bash
+# Choose one test benchmark
+python scripts/download_data.py --model g-reasoner --split test --dataset hotpotqa
+
+# Or download the three test benchmarks
+python scripts/download_data.py --model g-reasoner --split test
+
+# Add the training archive separately
+python scripts/download_data.py --model g-reasoner --split train
+```
+
+Each training archive includes 279 shards. The default fine-tuning scripts
+select the first 20 shards of each benchmark.
+For a fresh install, `--split all` selects training and testing for this model.
+The test filter accepts `hotpotqa`, `musique`, or `2wikimultihopqa`.
+The downloader refuses to replace existing datasets. Use `--output-dir DIR`
+to install under `DIR/g-reasoner` or `--revision SHA` to pin a Hub commit.
+The shell scripts use `data` unless you set the following variable.
+
+```bash
+export DATA_ROOT=data/g-reasoner
+```
+
+The test files include Stage 1 graphs. The evaluation and fine-tuning scripts
+expect all three test sets. For HotpotQA alone, set
+`datasets.valid_names=[hotpotqa_test_v2]` in the evaluation command.
+
+### OneDrive
+
 Download the testing split and full training data from [OneDrive](https://1drv.ms/f/c/cb4bbdfe5951d1a1/IgDTnyNJiiAPTJKqY1KizEVMAQ1jX5wAf94YMlF-VyLvscI?e=bgp0Yv) and place them under the `data/` directory:
 
 ```text
@@ -52,7 +87,7 @@ data/
 
 This stage uses a text embedding model (instead of LLM-based NER/OpenIE) to extract entities and construct a graph, then builds the SFT training pairs with the `hipporag2_sft_constructor`.
 
-**Output**: `data/<data_name>/processed/stage1/` containing `nodes.csv`, `relations.csv`, `edges.csv`, `train.json`, `test.json`.
+**Output**: `${DATA_ROOT}/<data_name>/processed/stage1/` containing `nodes.csv`, `relations.csv`, `edges.csv`, `train.json`, `test.json`.
 
 ```bash
 bash scripts/g-reasoner/stage1_data_index.sh
@@ -63,7 +98,7 @@ bash scripts/g-reasoner/stage1_data_index.sh
 **Index test datasets** (no SFT constructor needed):
 
 ```bash
-DATA_ROOT="data"
+DATA_ROOT="${DATA_ROOT:-data}"
 DATA_NAME_LIST="hotpotqa_test_v2 musique_test 2wikimultihopqa_test"
 for DATA_NAME in ${DATA_NAME_LIST}; do
     python -m gfmrag.workflow.index_dataset \
@@ -77,7 +112,7 @@ done
 **Index training datasets** (20 shards × 3 datasets, with SFT filtering):
 
 ```bash
-DATA_ROOT="data"
+DATA_ROOT="${DATA_ROOT:-data}"
 DATA_NAME_LIST="hotpotqa_train musique_train 2wikimultihopqa_train"
 START_N=0
 END_N=19
@@ -124,7 +159,7 @@ N_EPOCH=10
 BATCH_SIZE=4
 N_DIM=1024
 N_LAYERS="[${N_DIM},${N_DIM},${N_DIM},${N_DIM},${N_DIM},${N_DIM}]"
-DATA_ROOT="data"
+DATA_ROOT="${DATA_ROOT:-data}"
 
 # Builds comma-separated list: musique_train0,...,2wikimultihopqa_train19
 HYDRA_FULL_ERROR=1 torchrun --nproc_per_node=${N_GPU} -m gfmrag.workflow.sft_training \
@@ -171,7 +206,7 @@ bash scripts/g-reasoner/stage2_evaluate.sh
 
 ```bash
 N_GPU=2
-DATA_ROOT="data"
+DATA_ROOT="${DATA_ROOT:-data}"
 CHECKPOINT="rmanluo/G-reasoner-34M"
 
 HYDRA_FULL_ERROR=1 torchrun --nproc_per_node=${N_GPU} -m gfmrag.workflow.sft_training \
@@ -208,7 +243,7 @@ bash scripts/g-reasoner/stage3_qa_inference.sh
 The script defaults to `2wikimultihopqa`; change `DATA_NAME` to run other datasets:
 
 ```bash
-DATA_ROOT="data"
+DATA_ROOT="${DATA_ROOT:-data}"
 DATA_NAME="2wikimultihopqa"   # hotpotqa | musique | 2wikimultihopqa
 LLM="gpt-4o-mini"
 DOC_TOP_K=5
@@ -236,7 +271,7 @@ python -m gfmrag.workflow.qa \
     --config-path config/gfm_reasoner \
     qa_prompt=hotpotqa qa_evaluator=hotpotqa \
     test.retrieved_result_path=outputs/qa_finetune/latest/predictions_hotpotqa_test_v2.json \
-    test.node_path=data/hotpotqa_test_v2/processed/stage1/nodes.csv
+    test.node_path=${DATA_ROOT:-data}/hotpotqa_test_v2/processed/stage1/nodes.csv
 ```
 
 **MuSiQue**
@@ -245,7 +280,7 @@ python -m gfmrag.workflow.qa \
     --config-path config/gfm_reasoner \
     qa_prompt=musique qa_evaluator=musique \
     test.retrieved_result_path=outputs/qa_finetune/latest/predictions_musique_test.json \
-    test.node_path=data/musique_test/processed/stage1/nodes.csv
+    test.node_path=${DATA_ROOT:-data}/musique_test/processed/stage1/nodes.csv
 ```
 
 **2WikiMultihopQA**
@@ -254,7 +289,7 @@ python -m gfmrag.workflow.qa \
     --config-path config/gfm_reasoner \
     qa_prompt=2wikimultihopqa qa_evaluator=2wikimultihopqa \
     test.retrieved_result_path=outputs/qa_finetune/latest/predictions_2wikimultihopqa_test.json \
-    test.node_path=data/2wikimultihopqa_test/processed/stage1/nodes.csv
+    test.node_path=${DATA_ROOT:-data}/2wikimultihopqa_test/processed/stage1/nodes.csv
 ```
 
 **Output**: `outputs/qa_inference/<date>/<time>/prediction.jsonl`
@@ -274,7 +309,7 @@ bash scripts/g-reasoner/stage3_qa_ircot_inference.sh
 The script defaults to `2wikimultihopqa` and 5 test samples for a quick sanity check:
 
 ```bash
-DATA_ROOT="data"
+DATA_ROOT="${DATA_ROOT:-data}"
 DATA_NAME="2wikimultihopqa"   # hotpotqa | musique | 2wikimultihopqa
 LLM="gpt-4o-mini"
 MAX_STEPS=3
@@ -343,7 +378,7 @@ python -m gfmrag.workflow.qa_ircot_inference \
 
 | Stage | Output Location | Contents |
 |-------|----------------|---------|
-| Stage 1 | `data/<data_name>/processed/stage1/` | `nodes.csv`, `relations.csv`, `edges.csv`, `train.json`, `test.json` |
+| Stage 1 | `${DATA_ROOT}/<data_name>/processed/stage1/` | `nodes.csv`, `relations.csv`, `edges.csv`, `train.json`, `test.json` |
 | Stage 2a (train) | `outputs/qa_finetune/<date>/<time>/` | Model checkpoints, training logs |
 | Stage 2b (eval) | `outputs/qa_finetune/<date>/<time>/` | `predictions_<data_name>.json` per dataset |
 | Stage 3a | `outputs/qa_inference/<date>/<time>/` | `prediction.jsonl` with answers and scores |
