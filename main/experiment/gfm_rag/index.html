@@ -791,6 +791,30 @@
     </span>
   </a>
   
+    <nav class="md-nav" aria-label="Dataset Download">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#selective-download-from-hugging-face" class="md-nav__link">
+    <span class="md-ellipsis">
+      Selective download from Hugging Face
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#onedrive" class="md-nav__link">
+    <span class="md-ellipsis">
+      OneDrive
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
 </li>
       
         <li class="md-nav__item">
@@ -1186,6 +1210,30 @@
     </span>
   </a>
   
+    <nav class="md-nav" aria-label="Dataset Download">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#selective-download-from-hugging-face" class="md-nav__link">
+    <span class="md-ellipsis">
+      Selective download from Hugging Face
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#onedrive" class="md-nav__link">
+    <span class="md-ellipsis">
+      OneDrive
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
 </li>
       
         <li class="md-nav__item">
@@ -1381,28 +1429,51 @@
 <li>Sufficient GPU memory: Stage 2 scripts default to 8 GPUs</li>
 </ul>
 <h2 id="dataset-download">Dataset Download<a class="headerlink" href="#dataset-download" title="Permanent link">&para;</a></h2>
+<h3 id="selective-download-from-hugging-face">Selective download from Hugging Face<a class="headerlink" href="#selective-download-from-hugging-face" title="Permanent link">&para;</a></h3>
+<p>Download from <a href="https://huggingface.co/datasets/rmanluo/GFM-RAG-Data">GFM-RAG-Data</a>
+with the <code>hf</code> CLI on your PATH. Run the following commands from the repository root.
+Choose either a single test benchmark or all three. Training is a separate download.</p>
+<div class="language-bash highlight"><span class="filename">Bash</span><pre><span></span><code><a id="__codelineno-0-1" name="__codelineno-0-1"></a><a href="#__codelineno-0-1"><span class="linenos" data-linenos="1 "></span></a><span class="c1"># Choose one test benchmark</span>
+<a id="__codelineno-0-2" name="__codelineno-0-2"></a><a href="#__codelineno-0-2"><span class="linenos" data-linenos="2 "></span></a>python<span class="w"> </span>scripts/download_data.py<span class="w"> </span>--model<span class="w"> </span>gfm-rag<span class="w"> </span>--split<span class="w"> </span><span class="nb">test</span><span class="w"> </span>--dataset<span class="w"> </span>hotpotqa
+<a id="__codelineno-0-3" name="__codelineno-0-3"></a><a href="#__codelineno-0-3"><span class="linenos" data-linenos="3 "></span></a>
+<a id="__codelineno-0-4" name="__codelineno-0-4"></a><a href="#__codelineno-0-4"><span class="linenos" data-linenos="4 "></span></a><span class="c1"># Or download the three test benchmarks</span>
+<a id="__codelineno-0-5" name="__codelineno-0-5"></a><a href="#__codelineno-0-5"><span class="linenos" data-linenos="5 "></span></a>python<span class="w"> </span>scripts/download_data.py<span class="w"> </span>--model<span class="w"> </span>gfm-rag<span class="w"> </span>--split<span class="w"> </span><span class="nb">test</span>
+<a id="__codelineno-0-6" name="__codelineno-0-6"></a><a href="#__codelineno-0-6"><span class="linenos" data-linenos="6 "></span></a>
+<a id="__codelineno-0-7" name="__codelineno-0-7"></a><a href="#__codelineno-0-7"><span class="linenos" data-linenos="7 "></span></a><span class="c1"># Add the training archive separately</span>
+<a id="__codelineno-0-8" name="__codelineno-0-8"></a><a href="#__codelineno-0-8"><span class="linenos" data-linenos="8 "></span></a>python<span class="w"> </span>scripts/download_data.py<span class="w"> </span>--model<span class="w"> </span>gfm-rag<span class="w"> </span>--split<span class="w"> </span>train
+</code></pre></div>
+<p>Each training archive includes 279 shards. The default fine-tuning scripts
+select the first 20 shards of each benchmark.
+For a fresh install, <code>--split all</code> selects training and testing for this model.
+The test filter accepts <code>hotpotqa</code>, <code>musique</code>, or <code>2wikimultihopqa</code>.
+The downloader refuses to replace existing datasets. Use <code>--output-dir DIR</code>
+to install under <code>DIR/gfm-rag</code> or <code>--revision SHA</code> to pin a Hub commit.
+The shell scripts use <code>data</code> unless you set the following variable.</p>
+<div class="language-bash highlight"><span class="filename">Bash</span><pre><span></span><code><a id="__codelineno-1-1" name="__codelineno-1-1"></a><a href="#__codelineno-1-1"><span class="linenos" data-linenos="1 "></span></a><span class="nb">export</span><span class="w"> </span><span class="nv">DATA_ROOT</span><span class="o">=</span>data/gfm-rag
+</code></pre></div>
+<p>The Hugging Face dataset includes Stage 1 CSV graphs for all three test sets.
+The original OneDrive test graphs under <code>gfm-rag/legacy/test/</code> use the
+older <code>kg.txt</code> layout for the <code>gfm-rag</code> branch.</p>
+<h3 id="onedrive">OneDrive<a class="headerlink" href="#onedrive" title="Permanent link">&para;</a></h3>
 <p>Download the testing split and full training data from <a href="https://1drv.ms/f/c/cb4bbdfe5951d1a1/IgDTnyNJiiAPTJKqY1KizEVMAQ1jX5wAf94YMlF-VyLvscI?e=bgp0Yv">OneDrive</a> and place them under the <code>data/</code> directory:</p>
 <div class="admonition note">
 <p class="admonition-title">Dataset Format</p>
 <p>If you are on the <code>v2.0.0</code> branch, you need to download the <code>GFM-RAG_training_new_graph_format.zip</code> file.</p>
 </div>
-<div class="language-text highlight"><span class="filename">Text Only</span><pre><span></span><code><a id="__codelineno-0-1" name="__codelineno-0-1"></a><a href="#__codelineno-0-1"><span class="linenos" data-linenos=" 1 "></span></a>data/
-<a id="__codelineno-0-2" name="__codelineno-0-2"></a><a href="#__codelineno-0-2"><span class="linenos" data-linenos=" 2 "></span></a>├── 2wikimultihopqa_test/
-<a id="__codelineno-0-3" name="__codelineno-0-3"></a><a href="#__codelineno-0-3"><span class="linenos" data-linenos=" 3 "></span></a>│   ├── processed/stage1/    # Pre-built graph index (provided)
-<a id="__codelineno-0-4" name="__codelineno-0-4"></a><a href="#__codelineno-0-4"><span class="linenos" data-linenos=" 4 "></span></a>│   └── raw/
-<a id="__codelineno-0-5" name="__codelineno-0-5"></a><a href="#__codelineno-0-5"><span class="linenos" data-linenos=" 5 "></span></a>├── hotpotqa_test/
-<a id="__codelineno-0-6" name="__codelineno-0-6"></a><a href="#__codelineno-0-6"><span class="linenos" data-linenos=" 6 "></span></a>│   ├── processed/stage1/    # Pre-built graph index (provided)
-<a id="__codelineno-0-7" name="__codelineno-0-7"></a><a href="#__codelineno-0-7"><span class="linenos" data-linenos=" 7 "></span></a>│   └── raw/
-<a id="__codelineno-0-8" name="__codelineno-0-8"></a><a href="#__codelineno-0-8"><span class="linenos" data-linenos=" 8 "></span></a>├── hotpotqa_train_example/
-<a id="__codelineno-0-9" name="__codelineno-0-9"></a><a href="#__codelineno-0-9"><span class="linenos" data-linenos=" 9 "></span></a>│   ├── processed/stage1/
-<a id="__codelineno-0-10" name="__codelineno-0-10"></a><a href="#__codelineno-0-10"><span class="linenos" data-linenos="10 "></span></a>│   └── raw/
-<a id="__codelineno-0-11" name="__codelineno-0-11"></a><a href="#__codelineno-0-11"><span class="linenos" data-linenos="11 "></span></a>└── musique_test/
-<a id="__codelineno-0-12" name="__codelineno-0-12"></a><a href="#__codelineno-0-12"><span class="linenos" data-linenos="12 "></span></a>    ├── processed/stage1/    # Pre-built graph index (provided)
-<a id="__codelineno-0-13" name="__codelineno-0-13"></a><a href="#__codelineno-0-13"><span class="linenos" data-linenos="13 "></span></a>    └── raw/
+<div class="language-text highlight"><span class="filename">Text Only</span><pre><span></span><code><a id="__codelineno-2-1" name="__codelineno-2-1"></a><a href="#__codelineno-2-1"><span class="linenos" data-linenos=" 1 "></span></a>data/
+<a id="__codelineno-2-2" name="__codelineno-2-2"></a><a href="#__codelineno-2-2"><span class="linenos" data-linenos=" 2 "></span></a>├── 2wikimultihopqa_test/
+<a id="__codelineno-2-3" name="__codelineno-2-3"></a><a href="#__codelineno-2-3"><span class="linenos" data-linenos=" 3 "></span></a>│   ├── processed/stage1/    # Legacy graph index
+<a id="__codelineno-2-4" name="__codelineno-2-4"></a><a href="#__codelineno-2-4"><span class="linenos" data-linenos=" 4 "></span></a>│   └── raw/
+<a id="__codelineno-2-5" name="__codelineno-2-5"></a><a href="#__codelineno-2-5"><span class="linenos" data-linenos=" 5 "></span></a>├── hotpotqa_test/
+<a id="__codelineno-2-6" name="__codelineno-2-6"></a><a href="#__codelineno-2-6"><span class="linenos" data-linenos=" 6 "></span></a>│   ├── processed/stage1/    # Legacy graph index
+<a id="__codelineno-2-7" name="__codelineno-2-7"></a><a href="#__codelineno-2-7"><span class="linenos" data-linenos=" 7 "></span></a>│   └── raw/
+<a id="__codelineno-2-8" name="__codelineno-2-8"></a><a href="#__codelineno-2-8"><span class="linenos" data-linenos=" 8 "></span></a>├── hotpotqa_train_example/
+<a id="__codelineno-2-9" name="__codelineno-2-9"></a><a href="#__codelineno-2-9"><span class="linenos" data-linenos=" 9 "></span></a>│   ├── processed/stage1/
+<a id="__codelineno-2-10" name="__codelineno-2-10"></a><a href="#__codelineno-2-10"><span class="linenos" data-linenos="10 "></span></a>│   └── raw/
+<a id="__codelineno-2-11" name="__codelineno-2-11"></a><a href="#__codelineno-2-11"><span class="linenos" data-linenos="11 "></span></a>└── musique_test/
+<a id="__codelineno-2-12" name="__codelineno-2-12"></a><a href="#__codelineno-2-12"><span class="linenos" data-linenos="12 "></span></a>    ├── processed/stage1/    # Legacy graph index
+<a id="__codelineno-2-13" name="__codelineno-2-13"></a><a href="#__codelineno-2-13"><span class="linenos" data-linenos="13 "></span></a>    └── raw/
 </code></pre></div>
-<blockquote>
-<p>The <code>processed/stage1/</code> directories for the test sets are pre-built and provided in the download. You only need to run Stage 1 if you are indexing training data or a custom dataset.</p>
-</blockquote>
 <h2 id="scripts-to-run">Scripts To Run<a class="headerlink" href="#scripts-to-run" title="Permanent link">&para;</a></h2>
 <table>
 <thead>
@@ -1443,36 +1514,33 @@
 <hr />
 <h2 id="stage-1-build-graph-index">Stage 1: Build Graph Index<a class="headerlink" href="#stage-1-build-graph-index" title="Permanent link">&para;</a></h2>
 <p>This stage extracts entities and relations from raw documents using LLM-based NER and OpenIE, then constructs a knowledge graph.</p>
-<p><strong>Output</strong>: <code>data/&lt;data_name&gt;/processed/stage1/</code> containing <code>nodes.csv</code>, <code>relations.csv</code>, <code>edges.csv</code>, <code>train.json</code>, <code>test.json</code>.</p>
+<p><strong>Output</strong>: <code>${DATA_ROOT}/&lt;data_name&gt;/processed/stage1/</code> containing <code>nodes.csv</code>, <code>relations.csv</code>, <code>edges.csv</code>, <code>train.json</code>, <code>test.json</code>.</p>
 <h3 id="index-test-datasets">Index Test Datasets<a class="headerlink" href="#index-test-datasets" title="Permanent link">&para;</a></h3>
-<div class="language-bash highlight"><span class="filename">Bash</span><pre><span></span><code><a id="__codelineno-1-1" name="__codelineno-1-1"></a><a href="#__codelineno-1-1"><span class="linenos" data-linenos="1 "></span></a>bash<span class="w"> </span>scripts/gfm-rag/stage1_data_index.sh
+<div class="language-bash highlight"><span class="filename">Bash</span><pre><span></span><code><a id="__codelineno-3-1" name="__codelineno-3-1"></a><a href="#__codelineno-3-1"><span class="linenos" data-linenos="1 "></span></a>bash<span class="w"> </span>scripts/gfm-rag/stage1_data_index.sh
 </code></pre></div>
 <p>The script runs indexing for all three test sets and all training data shards (20 shards × 3 datasets):</p>
-<div class="language-bash highlight"><span class="filename">Bash</span><pre><span></span><code><a id="__codelineno-2-1" name="__codelineno-2-1"></a><a href="#__codelineno-2-1"><span class="linenos" data-linenos=" 1 "></span></a><span class="c1"># Test datasets (single GPU, no training data needed)</span>
-<a id="__codelineno-2-2" name="__codelineno-2-2"></a><a href="#__codelineno-2-2"><span class="linenos" data-linenos=" 2 "></span></a><span class="nv">N_GPU</span><span class="o">=</span><span class="m">1</span>
-<a id="__codelineno-2-3" name="__codelineno-2-3"></a><a href="#__codelineno-2-3"><span class="linenos" data-linenos=" 3 "></span></a><span class="nv">DATA_ROOT</span><span class="o">=</span><span class="s2">&quot;data&quot;</span>
-<a id="__codelineno-2-4" name="__codelineno-2-4"></a><a href="#__codelineno-2-4"><span class="linenos" data-linenos=" 4 "></span></a><span class="nv">DATA_NAME_LIST</span><span class="o">=</span><span class="s2">&quot;hotpotqa_test 2wikimultihopqa_test musique_test&quot;</span>
-<a id="__codelineno-2-5" name="__codelineno-2-5"></a><a href="#__codelineno-2-5"><span class="linenos" data-linenos=" 5 "></span></a><span class="k">for</span><span class="w"> </span>DATA_NAME<span class="w"> </span><span class="k">in</span><span class="w"> </span><span class="si">${</span><span class="nv">DATA_NAME_LIST</span><span class="si">}</span><span class="p">;</span><span class="w"> </span><span class="k">do</span>
-<a id="__codelineno-2-6" name="__codelineno-2-6"></a><a href="#__codelineno-2-6"><span class="linenos" data-linenos=" 6 "></span></a><span class="w">   </span><span class="nv">HYDRA_FULL_ERROR</span><span class="o">=</span><span class="m">1</span><span class="w"> </span>python<span class="w"> </span>-m<span class="w"> </span>gfmrag.workflow.index_dataset<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-2-7" name="__codelineno-2-7"></a><a href="#__codelineno-2-7"><span class="linenos" data-linenos=" 7 "></span></a><span class="w">   </span>dataset.root<span class="o">=</span><span class="si">${</span><span class="nv">DATA_ROOT</span><span class="si">}</span><span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-2-8" name="__codelineno-2-8"></a><a href="#__codelineno-2-8"><span class="linenos" data-linenos=" 8 "></span></a><span class="w">   </span>dataset.data_name<span class="o">=</span><span class="si">${</span><span class="nv">DATA_NAME</span><span class="si">}</span>
-<a id="__codelineno-2-9" name="__codelineno-2-9"></a><a href="#__codelineno-2-9"><span class="linenos" data-linenos=" 9 "></span></a><span class="k">done</span>
-<a id="__codelineno-2-10" name="__codelineno-2-10"></a><a href="#__codelineno-2-10"><span class="linenos" data-linenos="10 "></span></a>
-<a id="__codelineno-2-11" name="__codelineno-2-11"></a><a href="#__codelineno-2-11"><span class="linenos" data-linenos="11 "></span></a><span class="c1"># Training data shards (hotpotqa_train0 … hotpotqa_train19, etc.)</span>
-<a id="__codelineno-2-12" name="__codelineno-2-12"></a><a href="#__codelineno-2-12"><span class="linenos" data-linenos="12 "></span></a><span class="nv">DATA_NAME_LIST</span><span class="o">=</span><span class="s2">&quot;hotpotqa_train musique_train 2wikimultihopqa_train&quot;</span>
-<a id="__codelineno-2-13" name="__codelineno-2-13"></a><a href="#__codelineno-2-13"><span class="linenos" data-linenos="13 "></span></a><span class="nv">START_N</span><span class="o">=</span><span class="m">0</span>
-<a id="__codelineno-2-14" name="__codelineno-2-14"></a><a href="#__codelineno-2-14"><span class="linenos" data-linenos="14 "></span></a><span class="nv">END_N</span><span class="o">=</span><span class="m">19</span>
-<a id="__codelineno-2-15" name="__codelineno-2-15"></a><a href="#__codelineno-2-15"><span class="linenos" data-linenos="15 "></span></a><span class="k">for</span><span class="w"> </span>i<span class="w"> </span><span class="k">in</span><span class="w"> </span><span class="k">$(</span>seq<span class="w"> </span><span class="si">${</span><span class="nv">START_N</span><span class="si">}</span><span class="w"> </span><span class="si">${</span><span class="nv">END_N</span><span class="si">}</span><span class="k">)</span><span class="p">;</span><span class="w"> </span><span class="k">do</span>
-<a id="__codelineno-2-16" name="__codelineno-2-16"></a><a href="#__codelineno-2-16"><span class="linenos" data-linenos="16 "></span></a><span class="w">   </span><span class="k">for</span><span class="w"> </span>DATA_NAME<span class="w"> </span><span class="k">in</span><span class="w"> </span><span class="si">${</span><span class="nv">DATA_NAME_LIST</span><span class="si">}</span><span class="p">;</span><span class="w"> </span><span class="k">do</span>
-<a id="__codelineno-2-17" name="__codelineno-2-17"></a><a href="#__codelineno-2-17"><span class="linenos" data-linenos="17 "></span></a><span class="w">      </span><span class="nv">HYDRA_FULL_ERROR</span><span class="o">=</span><span class="m">1</span><span class="w"> </span>python<span class="w"> </span>-m<span class="w"> </span>gfmrag.workflow.index_dataset<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-2-18" name="__codelineno-2-18"></a><a href="#__codelineno-2-18"><span class="linenos" data-linenos="18 "></span></a><span class="w">      </span>dataset.root<span class="o">=</span><span class="si">${</span><span class="nv">DATA_ROOT</span><span class="si">}</span><span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-2-19" name="__codelineno-2-19"></a><a href="#__codelineno-2-19"><span class="linenos" data-linenos="19 "></span></a><span class="w">      </span>dataset.data_name<span class="o">=</span><span class="si">${</span><span class="nv">DATA_NAME</span><span class="si">}${</span><span class="nv">i</span><span class="si">}</span>
-<a id="__codelineno-2-20" name="__codelineno-2-20"></a><a href="#__codelineno-2-20"><span class="linenos" data-linenos="20 "></span></a><span class="w">   </span><span class="k">done</span>
-<a id="__codelineno-2-21" name="__codelineno-2-21"></a><a href="#__codelineno-2-21"><span class="linenos" data-linenos="21 "></span></a><span class="k">done</span>
+<div class="language-bash highlight"><span class="filename">Bash</span><pre><span></span><code><a id="__codelineno-4-1" name="__codelineno-4-1"></a><a href="#__codelineno-4-1"><span class="linenos" data-linenos=" 1 "></span></a><span class="c1"># Test datasets (single GPU, no training data needed)</span>
+<a id="__codelineno-4-2" name="__codelineno-4-2"></a><a href="#__codelineno-4-2"><span class="linenos" data-linenos=" 2 "></span></a><span class="nv">N_GPU</span><span class="o">=</span><span class="m">1</span>
+<a id="__codelineno-4-3" name="__codelineno-4-3"></a><a href="#__codelineno-4-3"><span class="linenos" data-linenos=" 3 "></span></a><span class="nv">DATA_ROOT</span><span class="o">=</span><span class="s2">&quot;</span><span class="si">${</span><span class="nv">DATA_ROOT</span><span class="k">:-</span><span class="nv">data</span><span class="si">}</span><span class="s2">&quot;</span>
+<a id="__codelineno-4-4" name="__codelineno-4-4"></a><a href="#__codelineno-4-4"><span class="linenos" data-linenos=" 4 "></span></a><span class="nv">DATA_NAME_LIST</span><span class="o">=</span><span class="s2">&quot;hotpotqa_test 2wikimultihopqa_test musique_test&quot;</span>
+<a id="__codelineno-4-5" name="__codelineno-4-5"></a><a href="#__codelineno-4-5"><span class="linenos" data-linenos=" 5 "></span></a><span class="k">for</span><span class="w"> </span>DATA_NAME<span class="w"> </span><span class="k">in</span><span class="w"> </span><span class="si">${</span><span class="nv">DATA_NAME_LIST</span><span class="si">}</span><span class="p">;</span><span class="w"> </span><span class="k">do</span>
+<a id="__codelineno-4-6" name="__codelineno-4-6"></a><a href="#__codelineno-4-6"><span class="linenos" data-linenos=" 6 "></span></a><span class="w">   </span><span class="nv">HYDRA_FULL_ERROR</span><span class="o">=</span><span class="m">1</span><span class="w"> </span>python<span class="w"> </span>-m<span class="w"> </span>gfmrag.workflow.index_dataset<span class="w"> </span><span class="se">\</span>
+<a id="__codelineno-4-7" name="__codelineno-4-7"></a><a href="#__codelineno-4-7"><span class="linenos" data-linenos=" 7 "></span></a><span class="w">   </span>dataset.root<span class="o">=</span><span class="si">${</span><span class="nv">DATA_ROOT</span><span class="si">}</span><span class="w"> </span><span class="se">\</span>
+<a id="__codelineno-4-8" name="__codelineno-4-8"></a><a href="#__codelineno-4-8"><span class="linenos" data-linenos=" 8 "></span></a><span class="w">   </span>dataset.data_name<span class="o">=</span><span class="si">${</span><span class="nv">DATA_NAME</span><span class="si">}</span>
+<a id="__codelineno-4-9" name="__codelineno-4-9"></a><a href="#__codelineno-4-9"><span class="linenos" data-linenos=" 9 "></span></a><span class="k">done</span>
+<a id="__codelineno-4-10" name="__codelineno-4-10"></a><a href="#__codelineno-4-10"><span class="linenos" data-linenos="10 "></span></a>
+<a id="__codelineno-4-11" name="__codelineno-4-11"></a><a href="#__codelineno-4-11"><span class="linenos" data-linenos="11 "></span></a><span class="c1"># Training data shards (hotpotqa_train0 … hotpotqa_train19, etc.)</span>
+<a id="__codelineno-4-12" name="__codelineno-4-12"></a><a href="#__codelineno-4-12"><span class="linenos" data-linenos="12 "></span></a><span class="nv">DATA_NAME_LIST</span><span class="o">=</span><span class="s2">&quot;hotpotqa_train musique_train 2wikimultihopqa_train&quot;</span>
+<a id="__codelineno-4-13" name="__codelineno-4-13"></a><a href="#__codelineno-4-13"><span class="linenos" data-linenos="13 "></span></a><span class="nv">START_N</span><span class="o">=</span><span class="m">0</span>
+<a id="__codelineno-4-14" name="__codelineno-4-14"></a><a href="#__codelineno-4-14"><span class="linenos" data-linenos="14 "></span></a><span class="nv">END_N</span><span class="o">=</span><span class="m">19</span>
+<a id="__codelineno-4-15" name="__codelineno-4-15"></a><a href="#__codelineno-4-15"><span class="linenos" data-linenos="15 "></span></a><span class="k">for</span><span class="w"> </span>i<span class="w"> </span><span class="k">in</span><span class="w"> </span><span class="k">$(</span>seq<span class="w"> </span><span class="si">${</span><span class="nv">START_N</span><span class="si">}</span><span class="w"> </span><span class="si">${</span><span class="nv">END_N</span><span class="si">}</span><span class="k">)</span><span class="p">;</span><span class="w"> </span><span class="k">do</span>
+<a id="__codelineno-4-16" name="__codelineno-4-16"></a><a href="#__codelineno-4-16"><span class="linenos" data-linenos="16 "></span></a><span class="w">   </span><span class="k">for</span><span class="w"> </span>DATA_NAME<span class="w"> </span><span class="k">in</span><span class="w"> </span><span class="si">${</span><span class="nv">DATA_NAME_LIST</span><span class="si">}</span><span class="p">;</span><span class="w"> </span><span class="k">do</span>
+<a id="__codelineno-4-17" name="__codelineno-4-17"></a><a href="#__codelineno-4-17"><span class="linenos" data-linenos="17 "></span></a><span class="w">      </span><span class="nv">HYDRA_FULL_ERROR</span><span class="o">=</span><span class="m">1</span><span class="w"> </span>python<span class="w"> </span>-m<span class="w"> </span>gfmrag.workflow.index_dataset<span class="w"> </span><span class="se">\</span>
+<a id="__codelineno-4-18" name="__codelineno-4-18"></a><a href="#__codelineno-4-18"><span class="linenos" data-linenos="18 "></span></a><span class="w">      </span>dataset.root<span class="o">=</span><span class="si">${</span><span class="nv">DATA_ROOT</span><span class="si">}</span><span class="w"> </span><span class="se">\</span>
+<a id="__codelineno-4-19" name="__codelineno-4-19"></a><a href="#__codelineno-4-19"><span class="linenos" data-linenos="19 "></span></a><span class="w">      </span>dataset.data_name<span class="o">=</span><span class="si">${</span><span class="nv">DATA_NAME</span><span class="si">}${</span><span class="nv">i</span><span class="si">}</span>
+<a id="__codelineno-4-20" name="__codelineno-4-20"></a><a href="#__codelineno-4-20"><span class="linenos" data-linenos="20 "></span></a><span class="w">   </span><span class="k">done</span>
+<a id="__codelineno-4-21" name="__codelineno-4-21"></a><a href="#__codelineno-4-21"><span class="linenos" data-linenos="21 "></span></a><span class="k">done</span>
 </code></pre></div>
-<blockquote>
-<p>The pre-built test set indexes are included in the download — you can skip indexing test sets and go directly to Stage 2 fine-tuning or Stage 3 evaluation.</p>
-</blockquote>
 <h3 id="default-indexing-components">Default Indexing Components<a class="headerlink" href="#default-indexing-components" title="Permanent link">&para;</a></h3>
 <p>The default config uses:</p>
 <ul>
@@ -1482,152 +1550,152 @@
 <li><strong>Graph Constructor</strong>: KG constructor (<code>kg_constructor</code>)</li>
 </ul>
 <p>To override a component:</p>
-<div class="language-bash highlight"><span class="filename">Bash</span><pre><span></span><code><a id="__codelineno-3-1" name="__codelineno-3-1"></a><a href="#__codelineno-3-1"><span class="linenos" data-linenos="1 "></span></a>python<span class="w"> </span>-m<span class="w"> </span>gfmrag.workflow.index_dataset<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-3-2" name="__codelineno-3-2"></a><a href="#__codelineno-3-2"><span class="linenos" data-linenos="2 "></span></a><span class="w">    </span>dataset.root<span class="o">=</span>data<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-3-3" name="__codelineno-3-3"></a><a href="#__codelineno-3-3"><span class="linenos" data-linenos="3 "></span></a><span class="w">    </span>dataset.data_name<span class="o">=</span>hotpotqa_test<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-3-4" name="__codelineno-3-4"></a><a href="#__codelineno-3-4"><span class="linenos" data-linenos="4 "></span></a><span class="w">    </span><span class="nv">ner_model</span><span class="o">=</span>llm_ner_model<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-3-5" name="__codelineno-3-5"></a><a href="#__codelineno-3-5"><span class="linenos" data-linenos="5 "></span></a><span class="w">    </span><span class="nv">el_model</span><span class="o">=</span>colbert_el_model
+<div class="language-bash highlight"><span class="filename">Bash</span><pre><span></span><code><a id="__codelineno-5-1" name="__codelineno-5-1"></a><a href="#__codelineno-5-1"><span class="linenos" data-linenos="1 "></span></a>python<span class="w"> </span>-m<span class="w"> </span>gfmrag.workflow.index_dataset<span class="w"> </span><span class="se">\</span>
+<a id="__codelineno-5-2" name="__codelineno-5-2"></a><a href="#__codelineno-5-2"><span class="linenos" data-linenos="2 "></span></a><span class="w">    </span>dataset.root<span class="o">=</span><span class="si">${</span><span class="nv">DATA_ROOT</span><span class="k">:-</span><span class="nv">data</span><span class="si">}</span><span class="w"> </span><span class="se">\</span>
+<a id="__codelineno-5-3" name="__codelineno-5-3"></a><a href="#__codelineno-5-3"><span class="linenos" data-linenos="3 "></span></a><span class="w">    </span>dataset.data_name<span class="o">=</span>hotpotqa_test<span class="w"> </span><span class="se">\</span>
+<a id="__codelineno-5-4" name="__codelineno-5-4"></a><a href="#__codelineno-5-4"><span class="linenos" data-linenos="4 "></span></a><span class="w">    </span><span class="nv">ner_model</span><span class="o">=</span>llm_ner_model<span class="w"> </span><span class="se">\</span>
+<a id="__codelineno-5-5" name="__codelineno-5-5"></a><a href="#__codelineno-5-5"><span class="linenos" data-linenos="5 "></span></a><span class="w">    </span><span class="nv">el_model</span><span class="o">=</span>colbert_el_model
 </code></pre></div>
 <hr />
 <h2 id="stage-2a-kg-pre-training-optional">Stage 2a: KG Pre-training (Optional)<a class="headerlink" href="#stage-2a-kg-pre-training-optional" title="Permanent link">&para;</a></h2>
 <p>Unsupervised pre-training on the constructed knowledge graphs. Skip this step if you are loading the released checkpoint (<code>rmanluo/GFM-RAG-8M</code>).</p>
-<div class="language-bash highlight"><span class="filename">Bash</span><pre><span></span><code><a id="__codelineno-4-1" name="__codelineno-4-1"></a><a href="#__codelineno-4-1"><span class="linenos" data-linenos="1 "></span></a>bash<span class="w"> </span>scripts/gfm-rag/stage2_pretrain.sh
+<div class="language-bash highlight"><span class="filename">Bash</span><pre><span></span><code><a id="__codelineno-6-1" name="__codelineno-6-1"></a><a href="#__codelineno-6-1"><span class="linenos" data-linenos="1 "></span></a>bash<span class="w"> </span>scripts/gfm-rag/stage2_pretrain.sh
 </code></pre></div>
 <p>Equivalent command (8 GPUs, 1 epoch, 30,000 steps per epoch):</p>
-<div class="language-bash highlight"><span class="filename">Bash</span><pre><span></span><code><a id="__codelineno-5-1" name="__codelineno-5-1"></a><a href="#__codelineno-5-1"><span class="linenos" data-linenos=" 1 "></span></a><span class="nv">N_GPU</span><span class="o">=</span><span class="m">8</span>
-<a id="__codelineno-5-2" name="__codelineno-5-2"></a><a href="#__codelineno-5-2"><span class="linenos" data-linenos=" 2 "></span></a><span class="nv">DATA_ROOT</span><span class="o">=</span><span class="s2">&quot;data&quot;</span>
-<a id="__codelineno-5-3" name="__codelineno-5-3"></a><a href="#__codelineno-5-3"><span class="linenos" data-linenos=" 3 "></span></a><span class="c1"># Builds a comma-separated list: hotpotqa_train0,...,2wikimultihopqa_train19</span>
-<a id="__codelineno-5-4" name="__codelineno-5-4"></a><a href="#__codelineno-5-4"><span class="linenos" data-linenos=" 4 "></span></a><span class="nv">HYDRA_FULL_ERROR</span><span class="o">=</span><span class="m">1</span><span class="w"> </span>torchrun<span class="w"> </span>--nproc-per-node<span class="o">=</span><span class="si">${</span><span class="nv">N_GPU</span><span class="si">}</span><span class="w"> </span>-m<span class="w"> </span>gfmrag.workflow.kgc_training<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-5-5" name="__codelineno-5-5"></a><a href="#__codelineno-5-5"><span class="linenos" data-linenos=" 5 "></span></a><span class="w">    </span>datasets.train_names<span class="o">=[</span><span class="si">${</span><span class="nv">TRAIN_DATA_NAME_LIST</span><span class="si">}</span><span class="o">]</span><span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-5-6" name="__codelineno-5-6"></a><a href="#__codelineno-5-6"><span class="linenos" data-linenos=" 6 "></span></a><span class="w">    </span>datasets.cfgs.root<span class="o">=</span><span class="si">${</span><span class="nv">DATA_ROOT</span><span class="si">}</span><span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-5-7" name="__codelineno-5-7"></a><a href="#__codelineno-5-7"><span class="linenos" data-linenos=" 7 "></span></a><span class="w">    </span>trainer.fast_test<span class="o">=</span><span class="m">5000</span><span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-5-8" name="__codelineno-5-8"></a><a href="#__codelineno-5-8"><span class="linenos" data-linenos=" 8 "></span></a><span class="w">    </span>trainer.args.num_epoch<span class="o">=</span><span class="m">1</span><span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-5-9" name="__codelineno-5-9"></a><a href="#__codelineno-5-9"><span class="linenos" data-linenos=" 9 "></span></a><span class="w">    </span>trainer.args.max_steps_per_epoch<span class="o">=</span><span class="m">30000</span><span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-5-10" name="__codelineno-5-10"></a><a href="#__codelineno-5-10"><span class="linenos" data-linenos="10 "></span></a><span class="w">    </span>trainer.args.train_batch_size<span class="o">=</span><span class="m">4</span>
+<div class="language-bash highlight"><span class="filename">Bash</span><pre><span></span><code><a id="__codelineno-7-1" name="__codelineno-7-1"></a><a href="#__codelineno-7-1"><span class="linenos" data-linenos=" 1 "></span></a><span class="nv">N_GPU</span><span class="o">=</span><span class="m">8</span>
+<a id="__codelineno-7-2" name="__codelineno-7-2"></a><a href="#__codelineno-7-2"><span class="linenos" data-linenos=" 2 "></span></a><span class="nv">DATA_ROOT</span><span class="o">=</span><span class="s2">&quot;</span><span class="si">${</span><span class="nv">DATA_ROOT</span><span class="k">:-</span><span class="nv">data</span><span class="si">}</span><span class="s2">&quot;</span>
+<a id="__codelineno-7-3" name="__codelineno-7-3"></a><a href="#__codelineno-7-3"><span class="linenos" data-linenos=" 3 "></span></a><span class="c1"># Builds a comma-separated list: hotpotqa_train0,...,2wikimultihopqa_train19</span>
+<a id="__codelineno-7-4" name="__codelineno-7-4"></a><a href="#__codelineno-7-4"><span class="linenos" data-linenos=" 4 "></span></a><span class="nv">HYDRA_FULL_ERROR</span><span class="o">=</span><span class="m">1</span><span class="w"> </span>torchrun<span class="w"> </span>--nproc-per-node<span class="o">=</span><span class="si">${</span><span class="nv">N_GPU</span><span class="si">}</span><span class="w"> </span>-m<span class="w"> </span>gfmrag.workflow.kgc_training<span class="w"> </span><span class="se">\</span>
+<a id="__codelineno-7-5" name="__codelineno-7-5"></a><a href="#__codelineno-7-5"><span class="linenos" data-linenos=" 5 "></span></a><span class="w">    </span>datasets.train_names<span class="o">=[</span><span class="si">${</span><span class="nv">TRAIN_DATA_NAME_LIST</span><span class="si">}</span><span class="o">]</span><span class="w"> </span><span class="se">\</span>
+<a id="__codelineno-7-6" name="__codelineno-7-6"></a><a href="#__codelineno-7-6"><span class="linenos" data-linenos=" 6 "></span></a><span class="w">    </span>datasets.cfgs.root<span class="o">=</span><span class="si">${</span><span class="nv">DATA_ROOT</span><span class="si">}</span><span class="w"> </span><span class="se">\</span>
+<a id="__codelineno-7-7" name="__codelineno-7-7"></a><a href="#__codelineno-7-7"><span class="linenos" data-linenos=" 7 "></span></a><span class="w">    </span>trainer.fast_test<span class="o">=</span><span class="m">5000</span><span class="w"> </span><span class="se">\</span>
+<a id="__codelineno-7-8" name="__codelineno-7-8"></a><a href="#__codelineno-7-8"><span class="linenos" data-linenos=" 8 "></span></a><span class="w">    </span>trainer.args.num_epoch<span class="o">=</span><span class="m">1</span><span class="w"> </span><span class="se">\</span>
+<a id="__codelineno-7-9" name="__codelineno-7-9"></a><a href="#__codelineno-7-9"><span class="linenos" data-linenos=" 9 "></span></a><span class="w">    </span>trainer.args.max_steps_per_epoch<span class="o">=</span><span class="m">30000</span><span class="w"> </span><span class="se">\</span>
+<a id="__codelineno-7-10" name="__codelineno-7-10"></a><a href="#__codelineno-7-10"><span class="linenos" data-linenos="10 "></span></a><span class="w">    </span>trainer.args.train_batch_size<span class="o">=</span><span class="m">4</span>
 </code></pre></div>
 <p><strong>Output</strong>: Model checkpoint under <code>outputs/kg_pretrain/&lt;date&gt;/&lt;time&gt;/</code>.</p>
 <hr />
 <h2 id="stage-2b-supervised-fine-tuning-retrieval-evaluation">Stage 2b: Supervised Fine-tuning + Retrieval Evaluation<a class="headerlink" href="#stage-2b-supervised-fine-tuning-retrieval-evaluation" title="Permanent link">&para;</a></h2>
 <h3 id="fine-tuning">Fine-tuning<a class="headerlink" href="#fine-tuning" title="Permanent link">&para;</a></h3>
 <p>Fine-tune on the QA datasets. This is required to reproduce the reported retrieval numbers.</p>
-<div class="language-bash highlight"><span class="filename">Bash</span><pre><span></span><code><a id="__codelineno-6-1" name="__codelineno-6-1"></a><a href="#__codelineno-6-1"><span class="linenos" data-linenos="1 "></span></a>bash<span class="w"> </span>scripts/gfm-rag/stage2_finetune.sh
+<div class="language-bash highlight"><span class="filename">Bash</span><pre><span></span><code><a id="__codelineno-8-1" name="__codelineno-8-1"></a><a href="#__codelineno-8-1"><span class="linenos" data-linenos="1 "></span></a>bash<span class="w"> </span>scripts/gfm-rag/stage2_finetune.sh
 </code></pre></div>
 <p>Equivalent command (8 GPUs, 15 epochs):</p>
-<div class="language-bash highlight"><span class="filename">Bash</span><pre><span></span><code><a id="__codelineno-7-1" name="__codelineno-7-1"></a><a href="#__codelineno-7-1"><span class="linenos" data-linenos="1 "></span></a><span class="nv">N_GPU</span><span class="o">=</span><span class="m">8</span>
-<a id="__codelineno-7-2" name="__codelineno-7-2"></a><a href="#__codelineno-7-2"><span class="linenos" data-linenos="2 "></span></a><span class="nv">DATA_ROOT</span><span class="o">=</span><span class="s2">&quot;data&quot;</span>
-<a id="__codelineno-7-3" name="__codelineno-7-3"></a><a href="#__codelineno-7-3"><span class="linenos" data-linenos="3 "></span></a><span class="nv">HYDRA_FULL_ERROR</span><span class="o">=</span><span class="m">1</span><span class="w"> </span>torchrun<span class="w"> </span>--nproc_per_node<span class="o">=</span><span class="si">${</span><span class="nv">N_GPU</span><span class="si">}</span><span class="w"> </span>-m<span class="w"> </span>gfmrag.workflow.sft_training<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-7-4" name="__codelineno-7-4"></a><a href="#__codelineno-7-4"><span class="linenos" data-linenos="4 "></span></a><span class="w">    </span>datasets.train_names<span class="o">=[</span><span class="si">${</span><span class="nv">TRAIN_DATA_NAME_LIST</span><span class="si">}</span><span class="o">]</span><span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-7-5" name="__codelineno-7-5"></a><a href="#__codelineno-7-5"><span class="linenos" data-linenos="5 "></span></a><span class="w">    </span>datasets.cfgs.root<span class="o">=</span><span class="si">${</span><span class="nv">DATA_ROOT</span><span class="si">}</span><span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-7-6" name="__codelineno-7-6"></a><a href="#__codelineno-7-6"><span class="linenos" data-linenos="6 "></span></a><span class="w">    </span>trainer.args.num_epoch<span class="o">=</span><span class="m">15</span><span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-7-7" name="__codelineno-7-7"></a><a href="#__codelineno-7-7"><span class="linenos" data-linenos="7 "></span></a><span class="w">    </span>trainer.args.train_batch_size<span class="o">=</span><span class="m">4</span>
+<div class="language-bash highlight"><span class="filename">Bash</span><pre><span></span><code><a id="__codelineno-9-1" name="__codelineno-9-1"></a><a href="#__codelineno-9-1"><span class="linenos" data-linenos="1 "></span></a><span class="nv">N_GPU</span><span class="o">=</span><span class="m">8</span>
+<a id="__codelineno-9-2" name="__codelineno-9-2"></a><a href="#__codelineno-9-2"><span class="linenos" data-linenos="2 "></span></a><span class="nv">DATA_ROOT</span><span class="o">=</span><span class="s2">&quot;</span><span class="si">${</span><span class="nv">DATA_ROOT</span><span class="k">:-</span><span class="nv">data</span><span class="si">}</span><span class="s2">&quot;</span>
+<a id="__codelineno-9-3" name="__codelineno-9-3"></a><a href="#__codelineno-9-3"><span class="linenos" data-linenos="3 "></span></a><span class="nv">HYDRA_FULL_ERROR</span><span class="o">=</span><span class="m">1</span><span class="w"> </span>torchrun<span class="w"> </span>--nproc_per_node<span class="o">=</span><span class="si">${</span><span class="nv">N_GPU</span><span class="si">}</span><span class="w"> </span>-m<span class="w"> </span>gfmrag.workflow.sft_training<span class="w"> </span><span class="se">\</span>
+<a id="__codelineno-9-4" name="__codelineno-9-4"></a><a href="#__codelineno-9-4"><span class="linenos" data-linenos="4 "></span></a><span class="w">    </span>datasets.train_names<span class="o">=[</span><span class="si">${</span><span class="nv">TRAIN_DATA_NAME_LIST</span><span class="si">}</span><span class="o">]</span><span class="w"> </span><span class="se">\</span>
+<a id="__codelineno-9-5" name="__codelineno-9-5"></a><a href="#__codelineno-9-5"><span class="linenos" data-linenos="5 "></span></a><span class="w">    </span>datasets.cfgs.root<span class="o">=</span><span class="si">${</span><span class="nv">DATA_ROOT</span><span class="si">}</span><span class="w"> </span><span class="se">\</span>
+<a id="__codelineno-9-6" name="__codelineno-9-6"></a><a href="#__codelineno-9-6"><span class="linenos" data-linenos="6 "></span></a><span class="w">    </span>trainer.args.num_epoch<span class="o">=</span><span class="m">15</span><span class="w"> </span><span class="se">\</span>
+<a id="__codelineno-9-7" name="__codelineno-9-7"></a><a href="#__codelineno-9-7"><span class="linenos" data-linenos="7 "></span></a><span class="w">    </span>trainer.args.train_batch_size<span class="o">=</span><span class="m">4</span>
 </code></pre></div>
 <p><strong>Output</strong>: Checkpoint and per-dataset retrieval predictions under <code>outputs/qa_finetune/&lt;date&gt;/&lt;time&gt;/</code>.</p>
 <h3 id="retrieval-evaluation-only">Retrieval Evaluation Only<a class="headerlink" href="#retrieval-evaluation-only" title="Permanent link">&para;</a></h3>
 <p>To evaluate a pre-trained checkpoint (e.g., <code>rmanluo/GFM-RAG-8M</code>) without training:</p>
-<div class="language-bash highlight"><span class="filename">Bash</span><pre><span></span><code><a id="__codelineno-8-1" name="__codelineno-8-1"></a><a href="#__codelineno-8-1"><span class="linenos" data-linenos=" 1 "></span></a><span class="nv">N_GPU</span><span class="o">=</span><span class="m">4</span>
-<a id="__codelineno-8-2" name="__codelineno-8-2"></a><a href="#__codelineno-8-2"><span class="linenos" data-linenos=" 2 "></span></a><span class="nv">DATA_ROOT</span><span class="o">=</span><span class="s2">&quot;data&quot;</span>
-<a id="__codelineno-8-3" name="__codelineno-8-3"></a><a href="#__codelineno-8-3"><span class="linenos" data-linenos=" 3 "></span></a><span class="nv">CHECKPOINT</span><span class="o">=</span><span class="s2">&quot;rmanluo/GFM-RAG-8M&quot;</span><span class="w">  </span><span class="c1"># or path to local checkpoint</span>
-<a id="__codelineno-8-4" name="__codelineno-8-4"></a><a href="#__codelineno-8-4"><span class="linenos" data-linenos=" 4 "></span></a><span class="nv">HYDRA_FULL_ERROR</span><span class="o">=</span><span class="m">1</span><span class="w"> </span>torchrun<span class="w"> </span>--nproc_per_node<span class="o">=</span><span class="si">${</span><span class="nv">N_GPU</span><span class="si">}</span><span class="w"> </span>-m<span class="w"> </span>gfmrag.workflow.sft_training<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-8-5" name="__codelineno-8-5"></a><a href="#__codelineno-8-5"><span class="linenos" data-linenos=" 5 "></span></a><span class="w">    </span><span class="nv">load_model_from_pretrained</span><span class="o">=</span><span class="si">${</span><span class="nv">CHECKPOINT</span><span class="si">}</span><span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-8-6" name="__codelineno-8-6"></a><a href="#__codelineno-8-6"><span class="linenos" data-linenos=" 6 "></span></a><span class="w">    </span>datasets.cfgs.root<span class="o">=</span><span class="si">${</span><span class="nv">DATA_ROOT</span><span class="si">}</span><span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-8-7" name="__codelineno-8-7"></a><a href="#__codelineno-8-7"><span class="linenos" data-linenos=" 7 "></span></a><span class="w">    </span>datasets.train_names<span class="o">=[]</span><span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-8-8" name="__codelineno-8-8"></a><a href="#__codelineno-8-8"><span class="linenos" data-linenos=" 8 "></span></a><span class="w">    </span>+trainer.args.eval_batch_size<span class="o">=</span><span class="m">1</span><span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-8-9" name="__codelineno-8-9"></a><a href="#__codelineno-8-9"><span class="linenos" data-linenos=" 9 "></span></a><span class="w">    </span>trainer.args.do_train<span class="o">=</span><span class="nb">false</span><span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-8-10" name="__codelineno-8-10"></a><a href="#__codelineno-8-10"><span class="linenos" data-linenos="10 "></span></a><span class="w">    </span>trainer.args.do_eval<span class="o">=</span><span class="nb">true</span><span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-8-11" name="__codelineno-8-11"></a><a href="#__codelineno-8-11"><span class="linenos" data-linenos="11 "></span></a><span class="w">    </span>trainer.args.do_predict<span class="o">=</span><span class="nb">true</span>
+<div class="language-bash highlight"><span class="filename">Bash</span><pre><span></span><code><a id="__codelineno-10-1" name="__codelineno-10-1"></a><a href="#__codelineno-10-1"><span class="linenos" data-linenos=" 1 "></span></a><span class="nv">N_GPU</span><span class="o">=</span><span class="m">4</span>
+<a id="__codelineno-10-2" name="__codelineno-10-2"></a><a href="#__codelineno-10-2"><span class="linenos" data-linenos=" 2 "></span></a><span class="nv">DATA_ROOT</span><span class="o">=</span><span class="s2">&quot;</span><span class="si">${</span><span class="nv">DATA_ROOT</span><span class="k">:-</span><span class="nv">data</span><span class="si">}</span><span class="s2">&quot;</span>
+<a id="__codelineno-10-3" name="__codelineno-10-3"></a><a href="#__codelineno-10-3"><span class="linenos" data-linenos=" 3 "></span></a><span class="nv">CHECKPOINT</span><span class="o">=</span><span class="s2">&quot;rmanluo/GFM-RAG-8M&quot;</span><span class="w">  </span><span class="c1"># or path to local checkpoint</span>
+<a id="__codelineno-10-4" name="__codelineno-10-4"></a><a href="#__codelineno-10-4"><span class="linenos" data-linenos=" 4 "></span></a><span class="nv">HYDRA_FULL_ERROR</span><span class="o">=</span><span class="m">1</span><span class="w"> </span>torchrun<span class="w"> </span>--nproc_per_node<span class="o">=</span><span class="si">${</span><span class="nv">N_GPU</span><span class="si">}</span><span class="w"> </span>-m<span class="w"> </span>gfmrag.workflow.sft_training<span class="w"> </span><span class="se">\</span>
+<a id="__codelineno-10-5" name="__codelineno-10-5"></a><a href="#__codelineno-10-5"><span class="linenos" data-linenos=" 5 "></span></a><span class="w">    </span><span class="nv">load_model_from_pretrained</span><span class="o">=</span><span class="si">${</span><span class="nv">CHECKPOINT</span><span class="si">}</span><span class="w"> </span><span class="se">\</span>
+<a id="__codelineno-10-6" name="__codelineno-10-6"></a><a href="#__codelineno-10-6"><span class="linenos" data-linenos=" 6 "></span></a><span class="w">    </span>datasets.cfgs.root<span class="o">=</span><span class="si">${</span><span class="nv">DATA_ROOT</span><span class="si">}</span><span class="w"> </span><span class="se">\</span>
+<a id="__codelineno-10-7" name="__codelineno-10-7"></a><a href="#__codelineno-10-7"><span class="linenos" data-linenos=" 7 "></span></a><span class="w">    </span>datasets.train_names<span class="o">=[]</span><span class="w"> </span><span class="se">\</span>
+<a id="__codelineno-10-8" name="__codelineno-10-8"></a><a href="#__codelineno-10-8"><span class="linenos" data-linenos=" 8 "></span></a><span class="w">    </span>+trainer.args.eval_batch_size<span class="o">=</span><span class="m">1</span><span class="w"> </span><span class="se">\</span>
+<a id="__codelineno-10-9" name="__codelineno-10-9"></a><a href="#__codelineno-10-9"><span class="linenos" data-linenos=" 9 "></span></a><span class="w">    </span>trainer.args.do_train<span class="o">=</span><span class="nb">false</span><span class="w"> </span><span class="se">\</span>
+<a id="__codelineno-10-10" name="__codelineno-10-10"></a><a href="#__codelineno-10-10"><span class="linenos" data-linenos="10 "></span></a><span class="w">    </span>trainer.args.do_eval<span class="o">=</span><span class="nb">true</span><span class="w"> </span><span class="se">\</span>
+<a id="__codelineno-10-11" name="__codelineno-10-11"></a><a href="#__codelineno-10-11"><span class="linenos" data-linenos="11 "></span></a><span class="w">    </span>trainer.args.do_predict<span class="o">=</span><span class="nb">true</span>
 </code></pre></div>
 <p><strong>Output</strong>: <code>predictions_&lt;data_name&gt;.json</code> files under <code>outputs/qa_finetune/&lt;date&gt;/&lt;time&gt;/</code>.</p>
 <hr />
 <h2 id="stage-3a-single-step-qa-reasoning">Stage 3a: Single-Step QA Reasoning<a class="headerlink" href="#stage-3a-single-step-qa-reasoning" title="Permanent link">&para;</a></h2>
 <p>Reads the retrieval predictions from Stage 2 and generates answers with an LLM in one shot.</p>
-<div class="language-bash highlight"><span class="filename">Bash</span><pre><span></span><code><a id="__codelineno-9-1" name="__codelineno-9-1"></a><a href="#__codelineno-9-1"><span class="linenos" data-linenos="1 "></span></a>bash<span class="w"> </span>scripts/gfm-rag/stage3_qa_inference.sh
+<div class="language-bash highlight"><span class="filename">Bash</span><pre><span></span><code><a id="__codelineno-11-1" name="__codelineno-11-1"></a><a href="#__codelineno-11-1"><span class="linenos" data-linenos="1 "></span></a>bash<span class="w"> </span>scripts/gfm-rag/stage3_qa_inference.sh
 </code></pre></div>
 <p>The script expects two paths produced by Stage 2:</p>
-<div class="language-bash highlight"><span class="filename">Bash</span><pre><span></span><code><a id="__codelineno-10-1" name="__codelineno-10-1"></a><a href="#__codelineno-10-1"><span class="linenos" data-linenos=" 1 "></span></a><span class="nv">DATA_NAME</span><span class="o">=</span><span class="s2">&quot;hotpotqa&quot;</span><span class="w">   </span><span class="c1"># hotpotqa | musique | 2wikimultihopqa</span>
-<a id="__codelineno-10-2" name="__codelineno-10-2"></a><a href="#__codelineno-10-2"><span class="linenos" data-linenos=" 2 "></span></a><span class="nv">LLM</span><span class="o">=</span><span class="s2">&quot;gpt-4o-mini&quot;</span>
-<a id="__codelineno-10-3" name="__codelineno-10-3"></a><a href="#__codelineno-10-3"><span class="linenos" data-linenos=" 3 "></span></a><span class="nv">RETRIEVED_RESULT_PATH</span><span class="o">=</span><span class="s2">&quot;outputs/qa_finetune/latest/predictions_</span><span class="si">${</span><span class="nv">DATA_NAME</span><span class="si">}</span><span class="s2">_test.json&quot;</span>
-<a id="__codelineno-10-4" name="__codelineno-10-4"></a><a href="#__codelineno-10-4"><span class="linenos" data-linenos=" 4 "></span></a><span class="nv">NODE_PATH</span><span class="o">=</span><span class="s2">&quot;data/</span><span class="si">${</span><span class="nv">DATA_NAME</span><span class="si">}</span><span class="s2">_test/processed/stage1/nodes.csv&quot;</span>
-<a id="__codelineno-10-5" name="__codelineno-10-5"></a><a href="#__codelineno-10-5"><span class="linenos" data-linenos=" 5 "></span></a>
-<a id="__codelineno-10-6" name="__codelineno-10-6"></a><a href="#__codelineno-10-6"><span class="linenos" data-linenos=" 6 "></span></a><span class="nv">HYDRA_FULL_ERROR</span><span class="o">=</span><span class="m">1</span><span class="w"> </span>python<span class="w"> </span>-m<span class="w"> </span>gfmrag.workflow.qa<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-10-7" name="__codelineno-10-7"></a><a href="#__codelineno-10-7"><span class="linenos" data-linenos=" 7 "></span></a><span class="w">    </span><span class="nv">qa_prompt</span><span class="o">=</span><span class="si">${</span><span class="nv">DATA_NAME</span><span class="si">}</span><span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-10-8" name="__codelineno-10-8"></a><a href="#__codelineno-10-8"><span class="linenos" data-linenos=" 8 "></span></a><span class="w">    </span><span class="nv">qa_evaluator</span><span class="o">=</span><span class="si">${</span><span class="nv">DATA_NAME</span><span class="si">}</span><span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-10-9" name="__codelineno-10-9"></a><a href="#__codelineno-10-9"><span class="linenos" data-linenos=" 9 "></span></a><span class="w">    </span>llm.model_name_or_path<span class="o">=</span><span class="si">${</span><span class="nv">LLM</span><span class="si">}</span><span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-10-10" name="__codelineno-10-10"></a><a href="#__codelineno-10-10"><span class="linenos" data-linenos="10 "></span></a><span class="w">    </span>test.n_threads<span class="o">=</span><span class="m">10</span><span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-10-11" name="__codelineno-10-11"></a><a href="#__codelineno-10-11"><span class="linenos" data-linenos="11 "></span></a><span class="w">    </span>test.top_k<span class="o">=</span><span class="m">5</span><span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-10-12" name="__codelineno-10-12"></a><a href="#__codelineno-10-12"><span class="linenos" data-linenos="12 "></span></a><span class="w">    </span>test.target_types<span class="o">=[</span>document<span class="o">]</span><span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-10-13" name="__codelineno-10-13"></a><a href="#__codelineno-10-13"><span class="linenos" data-linenos="13 "></span></a><span class="w">    </span>test.retrieved_result_path<span class="o">=</span><span class="si">${</span><span class="nv">RETRIEVED_RESULT_PATH</span><span class="si">}</span><span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-10-14" name="__codelineno-10-14"></a><a href="#__codelineno-10-14"><span class="linenos" data-linenos="14 "></span></a><span class="w">    </span>test.node_path<span class="o">=</span><span class="si">${</span><span class="nv">NODE_PATH</span><span class="si">}</span>
+<div class="language-bash highlight"><span class="filename">Bash</span><pre><span></span><code><a id="__codelineno-12-1" name="__codelineno-12-1"></a><a href="#__codelineno-12-1"><span class="linenos" data-linenos=" 1 "></span></a><span class="nv">DATA_NAME</span><span class="o">=</span><span class="s2">&quot;hotpotqa&quot;</span><span class="w">   </span><span class="c1"># hotpotqa | musique | 2wikimultihopqa</span>
+<a id="__codelineno-12-2" name="__codelineno-12-2"></a><a href="#__codelineno-12-2"><span class="linenos" data-linenos=" 2 "></span></a><span class="nv">LLM</span><span class="o">=</span><span class="s2">&quot;gpt-4o-mini&quot;</span>
+<a id="__codelineno-12-3" name="__codelineno-12-3"></a><a href="#__codelineno-12-3"><span class="linenos" data-linenos=" 3 "></span></a><span class="nv">RETRIEVED_RESULT_PATH</span><span class="o">=</span><span class="s2">&quot;outputs/qa_finetune/latest/predictions_</span><span class="si">${</span><span class="nv">DATA_NAME</span><span class="si">}</span><span class="s2">_test.json&quot;</span>
+<a id="__codelineno-12-4" name="__codelineno-12-4"></a><a href="#__codelineno-12-4"><span class="linenos" data-linenos=" 4 "></span></a><span class="nv">NODE_PATH</span><span class="o">=</span><span class="s2">&quot;</span><span class="si">${</span><span class="nv">DATA_ROOT</span><span class="k">:-</span><span class="nv">data</span><span class="si">}</span><span class="s2">/</span><span class="si">${</span><span class="nv">DATA_NAME</span><span class="si">}</span><span class="s2">_test/processed/stage1/nodes.csv&quot;</span>
+<a id="__codelineno-12-5" name="__codelineno-12-5"></a><a href="#__codelineno-12-5"><span class="linenos" data-linenos=" 5 "></span></a>
+<a id="__codelineno-12-6" name="__codelineno-12-6"></a><a href="#__codelineno-12-6"><span class="linenos" data-linenos=" 6 "></span></a><span class="nv">HYDRA_FULL_ERROR</span><span class="o">=</span><span class="m">1</span><span class="w"> </span>python<span class="w"> </span>-m<span class="w"> </span>gfmrag.workflow.qa<span class="w"> </span><span class="se">\</span>
+<a id="__codelineno-12-7" name="__codelineno-12-7"></a><a href="#__codelineno-12-7"><span class="linenos" data-linenos=" 7 "></span></a><span class="w">    </span><span class="nv">qa_prompt</span><span class="o">=</span><span class="si">${</span><span class="nv">DATA_NAME</span><span class="si">}</span><span class="w"> </span><span class="se">\</span>
+<a id="__codelineno-12-8" name="__codelineno-12-8"></a><a href="#__codelineno-12-8"><span class="linenos" data-linenos=" 8 "></span></a><span class="w">    </span><span class="nv">qa_evaluator</span><span class="o">=</span><span class="si">${</span><span class="nv">DATA_NAME</span><span class="si">}</span><span class="w"> </span><span class="se">\</span>
+<a id="__codelineno-12-9" name="__codelineno-12-9"></a><a href="#__codelineno-12-9"><span class="linenos" data-linenos=" 9 "></span></a><span class="w">    </span>llm.model_name_or_path<span class="o">=</span><span class="si">${</span><span class="nv">LLM</span><span class="si">}</span><span class="w"> </span><span class="se">\</span>
+<a id="__codelineno-12-10" name="__codelineno-12-10"></a><a href="#__codelineno-12-10"><span class="linenos" data-linenos="10 "></span></a><span class="w">    </span>test.n_threads<span class="o">=</span><span class="m">10</span><span class="w"> </span><span class="se">\</span>
+<a id="__codelineno-12-11" name="__codelineno-12-11"></a><a href="#__codelineno-12-11"><span class="linenos" data-linenos="11 "></span></a><span class="w">    </span>test.top_k<span class="o">=</span><span class="m">5</span><span class="w"> </span><span class="se">\</span>
+<a id="__codelineno-12-12" name="__codelineno-12-12"></a><a href="#__codelineno-12-12"><span class="linenos" data-linenos="12 "></span></a><span class="w">    </span>test.target_types<span class="o">=[</span>document<span class="o">]</span><span class="w"> </span><span class="se">\</span>
+<a id="__codelineno-12-13" name="__codelineno-12-13"></a><a href="#__codelineno-12-13"><span class="linenos" data-linenos="13 "></span></a><span class="w">    </span>test.retrieved_result_path<span class="o">=</span><span class="si">${</span><span class="nv">RETRIEVED_RESULT_PATH</span><span class="si">}</span><span class="w"> </span><span class="se">\</span>
+<a id="__codelineno-12-14" name="__codelineno-12-14"></a><a href="#__codelineno-12-14"><span class="linenos" data-linenos="14 "></span></a><span class="w">    </span>test.node_path<span class="o">=</span><span class="si">${</span><span class="nv">NODE_PATH</span><span class="si">}</span>
 </code></pre></div>
 <h3 id="per-dataset-commands">Per-dataset Commands<a class="headerlink" href="#per-dataset-commands" title="Permanent link">&para;</a></h3>
 <p><strong>HotpotQA</strong>
-<div class="language-bash highlight"><span class="filename">Bash</span><pre><span></span><code><a id="__codelineno-11-1" name="__codelineno-11-1"></a><a href="#__codelineno-11-1"><span class="linenos" data-linenos="1 "></span></a>python<span class="w"> </span>-m<span class="w"> </span>gfmrag.workflow.qa<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-11-2" name="__codelineno-11-2"></a><a href="#__codelineno-11-2"><span class="linenos" data-linenos="2 "></span></a><span class="w">    </span><span class="nv">qa_prompt</span><span class="o">=</span>hotpotqa<span class="w"> </span><span class="nv">qa_evaluator</span><span class="o">=</span>hotpotqa<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-11-3" name="__codelineno-11-3"></a><a href="#__codelineno-11-3"><span class="linenos" data-linenos="3 "></span></a><span class="w">    </span>test.retrieved_result_path<span class="o">=</span>outputs/qa_finetune/latest/predictions_hotpotqa_test.json<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-11-4" name="__codelineno-11-4"></a><a href="#__codelineno-11-4"><span class="linenos" data-linenos="4 "></span></a><span class="w">    </span>test.node_path<span class="o">=</span>data/hotpotqa_test/processed/stage1/nodes.csv
+<div class="language-bash highlight"><span class="filename">Bash</span><pre><span></span><code><a id="__codelineno-13-1" name="__codelineno-13-1"></a><a href="#__codelineno-13-1"><span class="linenos" data-linenos="1 "></span></a>python<span class="w"> </span>-m<span class="w"> </span>gfmrag.workflow.qa<span class="w"> </span><span class="se">\</span>
+<a id="__codelineno-13-2" name="__codelineno-13-2"></a><a href="#__codelineno-13-2"><span class="linenos" data-linenos="2 "></span></a><span class="w">    </span><span class="nv">qa_prompt</span><span class="o">=</span>hotpotqa<span class="w"> </span><span class="nv">qa_evaluator</span><span class="o">=</span>hotpotqa<span class="w"> </span><span class="se">\</span>
+<a id="__codelineno-13-3" name="__codelineno-13-3"></a><a href="#__codelineno-13-3"><span class="linenos" data-linenos="3 "></span></a><span class="w">    </span>test.retrieved_result_path<span class="o">=</span>outputs/qa_finetune/latest/predictions_hotpotqa_test.json<span class="w"> </span><span class="se">\</span>
+<a id="__codelineno-13-4" name="__codelineno-13-4"></a><a href="#__codelineno-13-4"><span class="linenos" data-linenos="4 "></span></a><span class="w">    </span>test.node_path<span class="o">=</span><span class="si">${</span><span class="nv">DATA_ROOT</span><span class="k">:-</span><span class="nv">data</span><span class="si">}</span>/hotpotqa_test/processed/stage1/nodes.csv
 </code></pre></div></p>
 <p><strong>MuSiQue</strong>
-<div class="language-bash highlight"><span class="filename">Bash</span><pre><span></span><code><a id="__codelineno-12-1" name="__codelineno-12-1"></a><a href="#__codelineno-12-1"><span class="linenos" data-linenos="1 "></span></a>python<span class="w"> </span>-m<span class="w"> </span>gfmrag.workflow.qa<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-12-2" name="__codelineno-12-2"></a><a href="#__codelineno-12-2"><span class="linenos" data-linenos="2 "></span></a><span class="w">    </span><span class="nv">qa_prompt</span><span class="o">=</span>musique<span class="w"> </span><span class="nv">qa_evaluator</span><span class="o">=</span>musique<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-12-3" name="__codelineno-12-3"></a><a href="#__codelineno-12-3"><span class="linenos" data-linenos="3 "></span></a><span class="w">    </span>test.retrieved_result_path<span class="o">=</span>outputs/qa_finetune/latest/predictions_musique_test.json<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-12-4" name="__codelineno-12-4"></a><a href="#__codelineno-12-4"><span class="linenos" data-linenos="4 "></span></a><span class="w">    </span>test.node_path<span class="o">=</span>data/musique_test/processed/stage1/nodes.csv
+<div class="language-bash highlight"><span class="filename">Bash</span><pre><span></span><code><a id="__codelineno-14-1" name="__codelineno-14-1"></a><a href="#__codelineno-14-1"><span class="linenos" data-linenos="1 "></span></a>python<span class="w"> </span>-m<span class="w"> </span>gfmrag.workflow.qa<span class="w"> </span><span class="se">\</span>
+<a id="__codelineno-14-2" name="__codelineno-14-2"></a><a href="#__codelineno-14-2"><span class="linenos" data-linenos="2 "></span></a><span class="w">    </span><span class="nv">qa_prompt</span><span class="o">=</span>musique<span class="w"> </span><span class="nv">qa_evaluator</span><span class="o">=</span>musique<span class="w"> </span><span class="se">\</span>
+<a id="__codelineno-14-3" name="__codelineno-14-3"></a><a href="#__codelineno-14-3"><span class="linenos" data-linenos="3 "></span></a><span class="w">    </span>test.retrieved_result_path<span class="o">=</span>outputs/qa_finetune/latest/predictions_musique_test.json<span class="w"> </span><span class="se">\</span>
+<a id="__codelineno-14-4" name="__codelineno-14-4"></a><a href="#__codelineno-14-4"><span class="linenos" data-linenos="4 "></span></a><span class="w">    </span>test.node_path<span class="o">=</span><span class="si">${</span><span class="nv">DATA_ROOT</span><span class="k">:-</span><span class="nv">data</span><span class="si">}</span>/musique_test/processed/stage1/nodes.csv
 </code></pre></div></p>
 <p><strong>2WikiMultihopQA</strong>
-<div class="language-bash highlight"><span class="filename">Bash</span><pre><span></span><code><a id="__codelineno-13-1" name="__codelineno-13-1"></a><a href="#__codelineno-13-1"><span class="linenos" data-linenos="1 "></span></a>python<span class="w"> </span>-m<span class="w"> </span>gfmrag.workflow.qa<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-13-2" name="__codelineno-13-2"></a><a href="#__codelineno-13-2"><span class="linenos" data-linenos="2 "></span></a><span class="w">    </span><span class="nv">qa_prompt</span><span class="o">=</span>2wikimultihopqa<span class="w"> </span><span class="nv">qa_evaluator</span><span class="o">=</span>2wikimultihopqa<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-13-3" name="__codelineno-13-3"></a><a href="#__codelineno-13-3"><span class="linenos" data-linenos="3 "></span></a><span class="w">    </span>test.retrieved_result_path<span class="o">=</span>outputs/qa_finetune/latest/predictions_2wikimultihopqa_test.json<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-13-4" name="__codelineno-13-4"></a><a href="#__codelineno-13-4"><span class="linenos" data-linenos="4 "></span></a><span class="w">    </span>test.node_path<span class="o">=</span>data/2wikimultihopqa_test/processed/stage1/nodes.csv
+<div class="language-bash highlight"><span class="filename">Bash</span><pre><span></span><code><a id="__codelineno-15-1" name="__codelineno-15-1"></a><a href="#__codelineno-15-1"><span class="linenos" data-linenos="1 "></span></a>python<span class="w"> </span>-m<span class="w"> </span>gfmrag.workflow.qa<span class="w"> </span><span class="se">\</span>
+<a id="__codelineno-15-2" name="__codelineno-15-2"></a><a href="#__codelineno-15-2"><span class="linenos" data-linenos="2 "></span></a><span class="w">    </span><span class="nv">qa_prompt</span><span class="o">=</span>2wikimultihopqa<span class="w"> </span><span class="nv">qa_evaluator</span><span class="o">=</span>2wikimultihopqa<span class="w"> </span><span class="se">\</span>
+<a id="__codelineno-15-3" name="__codelineno-15-3"></a><a href="#__codelineno-15-3"><span class="linenos" data-linenos="3 "></span></a><span class="w">    </span>test.retrieved_result_path<span class="o">=</span>outputs/qa_finetune/latest/predictions_2wikimultihopqa_test.json<span class="w"> </span><span class="se">\</span>
+<a id="__codelineno-15-4" name="__codelineno-15-4"></a><a href="#__codelineno-15-4"><span class="linenos" data-linenos="4 "></span></a><span class="w">    </span>test.node_path<span class="o">=</span><span class="si">${</span><span class="nv">DATA_ROOT</span><span class="k">:-</span><span class="nv">data</span><span class="si">}</span>/2wikimultihopqa_test/processed/stage1/nodes.csv
 </code></pre></div></p>
 <p><strong>Output</strong>: <code>outputs/qa_inference/&lt;date&gt;/&lt;time&gt;/prediction.jsonl</code></p>
 <hr />
 <h2 id="stage-3b-multi-step-ircot-qa-reasoning">Stage 3b: Multi-Step IRCoT QA Reasoning<a class="headerlink" href="#stage-3b-multi-step-ircot-qa-reasoning" title="Permanent link">&para;</a></h2>
 <p>Runs iterative retrieval and reasoning (IRCoT) using the GFM-RAG retriever and an LLM agent. Unlike Stage 3a, this stage performs retrieval online and does not require pre-computed retrieval results.</p>
-<div class="language-bash highlight"><span class="filename">Bash</span><pre><span></span><code><a id="__codelineno-14-1" name="__codelineno-14-1"></a><a href="#__codelineno-14-1"><span class="linenos" data-linenos="1 "></span></a>bash<span class="w"> </span>scripts/gfm-rag/stage3_qa_ircot_inference.sh
+<div class="language-bash highlight"><span class="filename">Bash</span><pre><span></span><code><a id="__codelineno-16-1" name="__codelineno-16-1"></a><a href="#__codelineno-16-1"><span class="linenos" data-linenos="1 "></span></a>bash<span class="w"> </span>scripts/gfm-rag/stage3_qa_ircot_inference.sh
 </code></pre></div>
 <p>Equivalent command:</p>
-<div class="language-bash highlight"><span class="filename">Bash</span><pre><span></span><code><a id="__codelineno-15-1" name="__codelineno-15-1"></a><a href="#__codelineno-15-1"><span class="linenos" data-linenos=" 1 "></span></a><span class="nv">DATA_NAME</span><span class="o">=</span><span class="s2">&quot;hotpotqa&quot;</span><span class="w">   </span><span class="c1"># hotpotqa | musique | 2wikimultihopqa</span>
-<a id="__codelineno-15-2" name="__codelineno-15-2"></a><a href="#__codelineno-15-2"><span class="linenos" data-linenos=" 2 "></span></a><span class="nv">LLM</span><span class="o">=</span><span class="s2">&quot;gpt-4o-mini&quot;</span>
-<a id="__codelineno-15-3" name="__codelineno-15-3"></a><a href="#__codelineno-15-3"><span class="linenos" data-linenos=" 3 "></span></a><span class="nv">MODEL_PATH</span><span class="o">=</span><span class="s2">&quot;rmanluo/GFM-RAG-8M&quot;</span>
-<a id="__codelineno-15-4" name="__codelineno-15-4"></a><a href="#__codelineno-15-4"><span class="linenos" data-linenos=" 4 "></span></a><span class="nv">MAX_STEPS</span><span class="o">=</span><span class="m">3</span>
-<a id="__codelineno-15-5" name="__codelineno-15-5"></a><a href="#__codelineno-15-5"><span class="linenos" data-linenos=" 5 "></span></a>
-<a id="__codelineno-15-6" name="__codelineno-15-6"></a><a href="#__codelineno-15-6"><span class="linenos" data-linenos=" 6 "></span></a>python<span class="w"> </span>-m<span class="w"> </span>gfmrag.workflow.qa_ircot_inference<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-15-7" name="__codelineno-15-7"></a><a href="#__codelineno-15-7"><span class="linenos" data-linenos=" 7 "></span></a><span class="w">    </span>dataset.root<span class="o">=</span>data<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-15-8" name="__codelineno-15-8"></a><a href="#__codelineno-15-8"><span class="linenos" data-linenos=" 8 "></span></a><span class="w">    </span>dataset.data_name<span class="o">=</span><span class="si">${</span><span class="nv">DATA_NAME</span><span class="si">}</span>_test<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-15-9" name="__codelineno-15-9"></a><a href="#__codelineno-15-9"><span class="linenos" data-linenos=" 9 "></span></a><span class="w">    </span>graph_retriever.model_path<span class="o">=</span><span class="si">${</span><span class="nv">MODEL_PATH</span><span class="si">}</span><span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-15-10" name="__codelineno-15-10"></a><a href="#__codelineno-15-10"><span class="linenos" data-linenos="10 "></span></a><span class="w">    </span>llm.model_name_or_path<span class="o">=</span><span class="si">${</span><span class="nv">LLM</span><span class="si">}</span><span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-15-11" name="__codelineno-15-11"></a><a href="#__codelineno-15-11"><span class="linenos" data-linenos="11 "></span></a><span class="w">    </span><span class="nv">qa_prompt</span><span class="o">=</span><span class="si">${</span><span class="nv">DATA_NAME</span><span class="si">}</span><span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-15-12" name="__codelineno-15-12"></a><a href="#__codelineno-15-12"><span class="linenos" data-linenos="12 "></span></a><span class="w">    </span><span class="nv">qa_evaluator</span><span class="o">=</span><span class="si">${</span><span class="nv">DATA_NAME</span><span class="si">}</span><span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-15-13" name="__codelineno-15-13"></a><a href="#__codelineno-15-13"><span class="linenos" data-linenos="13 "></span></a><span class="w">    </span><span class="nv">agent_prompt</span><span class="o">=</span><span class="si">${</span><span class="nv">DATA_NAME</span><span class="si">}</span>_ircot<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-15-14" name="__codelineno-15-14"></a><a href="#__codelineno-15-14"><span class="linenos" data-linenos="14 "></span></a><span class="w">    </span>test.max_steps<span class="o">=</span><span class="si">${</span><span class="nv">MAX_STEPS</span><span class="si">}</span><span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-15-15" name="__codelineno-15-15"></a><a href="#__codelineno-15-15"><span class="linenos" data-linenos="15 "></span></a><span class="w">    </span>test.max_test_samples<span class="o">=</span>-1
+<div class="language-bash highlight"><span class="filename">Bash</span><pre><span></span><code><a id="__codelineno-17-1" name="__codelineno-17-1"></a><a href="#__codelineno-17-1"><span class="linenos" data-linenos=" 1 "></span></a><span class="nv">DATA_NAME</span><span class="o">=</span><span class="s2">&quot;hotpotqa&quot;</span><span class="w">   </span><span class="c1"># hotpotqa | musique | 2wikimultihopqa</span>
+<a id="__codelineno-17-2" name="__codelineno-17-2"></a><a href="#__codelineno-17-2"><span class="linenos" data-linenos=" 2 "></span></a><span class="nv">LLM</span><span class="o">=</span><span class="s2">&quot;gpt-4o-mini&quot;</span>
+<a id="__codelineno-17-3" name="__codelineno-17-3"></a><a href="#__codelineno-17-3"><span class="linenos" data-linenos=" 3 "></span></a><span class="nv">MODEL_PATH</span><span class="o">=</span><span class="s2">&quot;rmanluo/GFM-RAG-8M&quot;</span>
+<a id="__codelineno-17-4" name="__codelineno-17-4"></a><a href="#__codelineno-17-4"><span class="linenos" data-linenos=" 4 "></span></a><span class="nv">MAX_STEPS</span><span class="o">=</span><span class="m">3</span>
+<a id="__codelineno-17-5" name="__codelineno-17-5"></a><a href="#__codelineno-17-5"><span class="linenos" data-linenos=" 5 "></span></a>
+<a id="__codelineno-17-6" name="__codelineno-17-6"></a><a href="#__codelineno-17-6"><span class="linenos" data-linenos=" 6 "></span></a>python<span class="w"> </span>-m<span class="w"> </span>gfmrag.workflow.qa_ircot_inference<span class="w"> </span><span class="se">\</span>
+<a id="__codelineno-17-7" name="__codelineno-17-7"></a><a href="#__codelineno-17-7"><span class="linenos" data-linenos=" 7 "></span></a><span class="w">    </span>dataset.root<span class="o">=</span><span class="si">${</span><span class="nv">DATA_ROOT</span><span class="k">:-</span><span class="nv">data</span><span class="si">}</span><span class="w"> </span><span class="se">\</span>
+<a id="__codelineno-17-8" name="__codelineno-17-8"></a><a href="#__codelineno-17-8"><span class="linenos" data-linenos=" 8 "></span></a><span class="w">    </span>dataset.data_name<span class="o">=</span><span class="si">${</span><span class="nv">DATA_NAME</span><span class="si">}</span>_test<span class="w"> </span><span class="se">\</span>
+<a id="__codelineno-17-9" name="__codelineno-17-9"></a><a href="#__codelineno-17-9"><span class="linenos" data-linenos=" 9 "></span></a><span class="w">    </span>graph_retriever.model_path<span class="o">=</span><span class="si">${</span><span class="nv">MODEL_PATH</span><span class="si">}</span><span class="w"> </span><span class="se">\</span>
+<a id="__codelineno-17-10" name="__codelineno-17-10"></a><a href="#__codelineno-17-10"><span class="linenos" data-linenos="10 "></span></a><span class="w">    </span>llm.model_name_or_path<span class="o">=</span><span class="si">${</span><span class="nv">LLM</span><span class="si">}</span><span class="w"> </span><span class="se">\</span>
+<a id="__codelineno-17-11" name="__codelineno-17-11"></a><a href="#__codelineno-17-11"><span class="linenos" data-linenos="11 "></span></a><span class="w">    </span><span class="nv">qa_prompt</span><span class="o">=</span><span class="si">${</span><span class="nv">DATA_NAME</span><span class="si">}</span><span class="w"> </span><span class="se">\</span>
+<a id="__codelineno-17-12" name="__codelineno-17-12"></a><a href="#__codelineno-17-12"><span class="linenos" data-linenos="12 "></span></a><span class="w">    </span><span class="nv">qa_evaluator</span><span class="o">=</span><span class="si">${</span><span class="nv">DATA_NAME</span><span class="si">}</span><span class="w"> </span><span class="se">\</span>
+<a id="__codelineno-17-13" name="__codelineno-17-13"></a><a href="#__codelineno-17-13"><span class="linenos" data-linenos="13 "></span></a><span class="w">    </span><span class="nv">agent_prompt</span><span class="o">=</span><span class="si">${</span><span class="nv">DATA_NAME</span><span class="si">}</span>_ircot<span class="w"> </span><span class="se">\</span>
+<a id="__codelineno-17-14" name="__codelineno-17-14"></a><a href="#__codelineno-17-14"><span class="linenos" data-linenos="14 "></span></a><span class="w">    </span>test.max_steps<span class="o">=</span><span class="si">${</span><span class="nv">MAX_STEPS</span><span class="si">}</span><span class="w"> </span><span class="se">\</span>
+<a id="__codelineno-17-15" name="__codelineno-17-15"></a><a href="#__codelineno-17-15"><span class="linenos" data-linenos="15 "></span></a><span class="w">    </span>test.max_test_samples<span class="o">=</span>-1
 </code></pre></div>
 <h3 id="per-dataset-commands_1">Per-dataset Commands<a class="headerlink" href="#per-dataset-commands_1" title="Permanent link">&para;</a></h3>
 <p><strong>HotpotQA</strong> (2 reasoning steps)
-<div class="language-bash highlight"><span class="filename">Bash</span><pre><span></span><code><a id="__codelineno-16-1" name="__codelineno-16-1"></a><a href="#__codelineno-16-1"><span class="linenos" data-linenos="1 "></span></a>python<span class="w"> </span>-m<span class="w"> </span>gfmrag.workflow.qa_ircot_inference<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-16-2" name="__codelineno-16-2"></a><a href="#__codelineno-16-2"><span class="linenos" data-linenos="2 "></span></a><span class="w">    </span><span class="nv">qa_prompt</span><span class="o">=</span>hotpotqa<span class="w"> </span><span class="nv">qa_evaluator</span><span class="o">=</span>hotpotqa<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-16-3" name="__codelineno-16-3"></a><a href="#__codelineno-16-3"><span class="linenos" data-linenos="3 "></span></a><span class="w">    </span><span class="nv">agent_prompt</span><span class="o">=</span>hotpotqa_ircot<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-16-4" name="__codelineno-16-4"></a><a href="#__codelineno-16-4"><span class="linenos" data-linenos="4 "></span></a><span class="w">    </span>dataset.data_name<span class="o">=</span>hotpotqa_test<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-16-5" name="__codelineno-16-5"></a><a href="#__codelineno-16-5"><span class="linenos" data-linenos="5 "></span></a><span class="w">    </span>test.max_steps<span class="o">=</span><span class="m">2</span>
+<div class="language-bash highlight"><span class="filename">Bash</span><pre><span></span><code><a id="__codelineno-18-1" name="__codelineno-18-1"></a><a href="#__codelineno-18-1"><span class="linenos" data-linenos="1 "></span></a>python<span class="w"> </span>-m<span class="w"> </span>gfmrag.workflow.qa_ircot_inference<span class="w"> </span><span class="se">\</span>
+<a id="__codelineno-18-2" name="__codelineno-18-2"></a><a href="#__codelineno-18-2"><span class="linenos" data-linenos="2 "></span></a><span class="w">    </span><span class="nv">qa_prompt</span><span class="o">=</span>hotpotqa<span class="w"> </span><span class="nv">qa_evaluator</span><span class="o">=</span>hotpotqa<span class="w"> </span><span class="se">\</span>
+<a id="__codelineno-18-3" name="__codelineno-18-3"></a><a href="#__codelineno-18-3"><span class="linenos" data-linenos="3 "></span></a><span class="w">    </span><span class="nv">agent_prompt</span><span class="o">=</span>hotpotqa_ircot<span class="w"> </span><span class="se">\</span>
+<a id="__codelineno-18-4" name="__codelineno-18-4"></a><a href="#__codelineno-18-4"><span class="linenos" data-linenos="4 "></span></a><span class="w">    </span>dataset.data_name<span class="o">=</span>hotpotqa_test<span class="w"> </span><span class="se">\</span>
+<a id="__codelineno-18-5" name="__codelineno-18-5"></a><a href="#__codelineno-18-5"><span class="linenos" data-linenos="5 "></span></a><span class="w">    </span>test.max_steps<span class="o">=</span><span class="m">2</span>
 </code></pre></div></p>
 <p><strong>MuSiQue</strong> (4 reasoning steps)
-<div class="language-bash highlight"><span class="filename">Bash</span><pre><span></span><code><a id="__codelineno-17-1" name="__codelineno-17-1"></a><a href="#__codelineno-17-1"><span class="linenos" data-linenos="1 "></span></a>python<span class="w"> </span>-m<span class="w"> </span>gfmrag.workflow.qa_ircot_inference<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-17-2" name="__codelineno-17-2"></a><a href="#__codelineno-17-2"><span class="linenos" data-linenos="2 "></span></a><span class="w">    </span><span class="nv">qa_prompt</span><span class="o">=</span>musique<span class="w"> </span><span class="nv">qa_evaluator</span><span class="o">=</span>musique<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-17-3" name="__codelineno-17-3"></a><a href="#__codelineno-17-3"><span class="linenos" data-linenos="3 "></span></a><span class="w">    </span><span class="nv">agent_prompt</span><span class="o">=</span>musique_ircot<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-17-4" name="__codelineno-17-4"></a><a href="#__codelineno-17-4"><span class="linenos" data-linenos="4 "></span></a><span class="w">    </span>dataset.data_name<span class="o">=</span>musique_test<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-17-5" name="__codelineno-17-5"></a><a href="#__codelineno-17-5"><span class="linenos" data-linenos="5 "></span></a><span class="w">    </span>test.max_steps<span class="o">=</span><span class="m">4</span>
+<div class="language-bash highlight"><span class="filename">Bash</span><pre><span></span><code><a id="__codelineno-19-1" name="__codelineno-19-1"></a><a href="#__codelineno-19-1"><span class="linenos" data-linenos="1 "></span></a>python<span class="w"> </span>-m<span class="w"> </span>gfmrag.workflow.qa_ircot_inference<span class="w"> </span><span class="se">\</span>
+<a id="__codelineno-19-2" name="__codelineno-19-2"></a><a href="#__codelineno-19-2"><span class="linenos" data-linenos="2 "></span></a><span class="w">    </span><span class="nv">qa_prompt</span><span class="o">=</span>musique<span class="w"> </span><span class="nv">qa_evaluator</span><span class="o">=</span>musique<span class="w"> </span><span class="se">\</span>
+<a id="__codelineno-19-3" name="__codelineno-19-3"></a><a href="#__codelineno-19-3"><span class="linenos" data-linenos="3 "></span></a><span class="w">    </span><span class="nv">agent_prompt</span><span class="o">=</span>musique_ircot<span class="w"> </span><span class="se">\</span>
+<a id="__codelineno-19-4" name="__codelineno-19-4"></a><a href="#__codelineno-19-4"><span class="linenos" data-linenos="4 "></span></a><span class="w">    </span>dataset.data_name<span class="o">=</span>musique_test<span class="w"> </span><span class="se">\</span>
+<a id="__codelineno-19-5" name="__codelineno-19-5"></a><a href="#__codelineno-19-5"><span class="linenos" data-linenos="5 "></span></a><span class="w">    </span>test.max_steps<span class="o">=</span><span class="m">4</span>
 </code></pre></div></p>
 <p><strong>2WikiMultihopQA</strong> (2 reasoning steps)
-<div class="language-bash highlight"><span class="filename">Bash</span><pre><span></span><code><a id="__codelineno-18-1" name="__codelineno-18-1"></a><a href="#__codelineno-18-1"><span class="linenos" data-linenos="1 "></span></a>python<span class="w"> </span>-m<span class="w"> </span>gfmrag.workflow.qa_ircot_inference<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-18-2" name="__codelineno-18-2"></a><a href="#__codelineno-18-2"><span class="linenos" data-linenos="2 "></span></a><span class="w">    </span><span class="nv">qa_prompt</span><span class="o">=</span>2wikimultihopqa<span class="w"> </span><span class="nv">qa_evaluator</span><span class="o">=</span>2wikimultihopqa<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-18-3" name="__codelineno-18-3"></a><a href="#__codelineno-18-3"><span class="linenos" data-linenos="3 "></span></a><span class="w">    </span><span class="nv">agent_prompt</span><span class="o">=</span>2wikimultihopqa_ircot<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-18-4" name="__codelineno-18-4"></a><a href="#__codelineno-18-4"><span class="linenos" data-linenos="4 "></span></a><span class="w">    </span>dataset.data_name<span class="o">=</span>2wikimultihopqa_test<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-18-5" name="__codelineno-18-5"></a><a href="#__codelineno-18-5"><span class="linenos" data-linenos="5 "></span></a><span class="w">    </span>test.max_steps<span class="o">=</span><span class="m">2</span>
+<div class="language-bash highlight"><span class="filename">Bash</span><pre><span></span><code><a id="__codelineno-20-1" name="__codelineno-20-1"></a><a href="#__codelineno-20-1"><span class="linenos" data-linenos="1 "></span></a>python<span class="w"> </span>-m<span class="w"> </span>gfmrag.workflow.qa_ircot_inference<span class="w"> </span><span class="se">\</span>
+<a id="__codelineno-20-2" name="__codelineno-20-2"></a><a href="#__codelineno-20-2"><span class="linenos" data-linenos="2 "></span></a><span class="w">    </span><span class="nv">qa_prompt</span><span class="o">=</span>2wikimultihopqa<span class="w"> </span><span class="nv">qa_evaluator</span><span class="o">=</span>2wikimultihopqa<span class="w"> </span><span class="se">\</span>
+<a id="__codelineno-20-3" name="__codelineno-20-3"></a><a href="#__codelineno-20-3"><span class="linenos" data-linenos="3 "></span></a><span class="w">    </span><span class="nv">agent_prompt</span><span class="o">=</span>2wikimultihopqa_ircot<span class="w"> </span><span class="se">\</span>
+<a id="__codelineno-20-4" name="__codelineno-20-4"></a><a href="#__codelineno-20-4"><span class="linenos" data-linenos="4 "></span></a><span class="w">    </span>dataset.data_name<span class="o">=</span>2wikimultihopqa_test<span class="w"> </span><span class="se">\</span>
+<a id="__codelineno-20-5" name="__codelineno-20-5"></a><a href="#__codelineno-20-5"><span class="linenos" data-linenos="5 "></span></a><span class="w">    </span>test.max_steps<span class="o">=</span><span class="m">2</span>
 </code></pre></div></p>
 <p><strong>Output</strong>: <code>outputs/qa_agent_inference/&lt;data_name&gt;/&lt;date&gt;/&lt;time&gt;/prediction.jsonl</code></p>
 <hr />
 <h2 id="path-interpretation-visualization">Path Interpretation / Visualization<a class="headerlink" href="#path-interpretation-visualization" title="Permanent link">&para;</a></h2>
 <p>Visualize the reasoning paths found by the GFM retriever over the knowledge graph:</p>
-<div class="language-bash highlight"><span class="filename">Bash</span><pre><span></span><code><a id="__codelineno-19-1" name="__codelineno-19-1"></a><a href="#__codelineno-19-1"><span class="linenos" data-linenos="1 "></span></a>python<span class="w"> </span>-m<span class="w"> </span>gfmrag.workflow.experiments.visualize_path<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-19-2" name="__codelineno-19-2"></a><a href="#__codelineno-19-2"><span class="linenos" data-linenos="2 "></span></a><span class="w">    </span>dataset.data_name<span class="o">=</span>hotpotqa_test
+<div class="language-bash highlight"><span class="filename">Bash</span><pre><span></span><code><a id="__codelineno-21-1" name="__codelineno-21-1"></a><a href="#__codelineno-21-1"><span class="linenos" data-linenos="1 "></span></a>python<span class="w"> </span>-m<span class="w"> </span>gfmrag.workflow.experiments.visualize_path<span class="w"> </span><span class="se">\</span>
+<a id="__codelineno-21-2" name="__codelineno-21-2"></a><a href="#__codelineno-21-2"><span class="linenos" data-linenos="2 "></span></a><span class="w">    </span>dataset.data_name<span class="o">=</span>hotpotqa_test
 </code></pre></div>
 <hr />
 <h2 id="expected-outputs-summary">Expected Outputs Summary<a class="headerlink" href="#expected-outputs-summary" title="Permanent link">&para;</a></h2>
@@ -1642,7 +1710,7 @@
 <tbody>
 <tr>
 <td>Stage 1</td>
-<td><code>data/&lt;data_name&gt;/processed/stage1/</code></td>
+<td><code>${DATA_ROOT}/&lt;data_name&gt;/processed/stage1/</code></td>
 <td><code>nodes.csv</code>, <code>relations.csv</code>, <code>edges.csv</code>, <code>train.json</code>, <code>test.json</code></td>
 </tr>
 <tr>
@@ -1670,7 +1738,6 @@
 <hr />
 <h2 id="notes">Notes<a class="headerlink" href="#notes" title="Permanent link">&para;</a></h2>
 <ul>
-<li><strong>Pre-built indexes</strong>: The test set <code>processed/stage1/</code> directories are included in the provided download. You do not need to run Stage 1 for test sets.</li>
 <li><strong>Released checkpoint</strong>: <code>rmanluo/GFM-RAG-8M</code> can be loaded directly for retrieval evaluation and IRCoT inference, skipping Stage 2 training.</li>
 <li><strong>Stage 2 produces Stage 3a inputs</strong>: The QA script requires <code>predictions_&lt;data_name&gt;.json</code> from Stage 2 and a matching <code>nodes.csv</code> from <code>processed/stage1/</code>. The path <code>outputs/qa_finetune/latest/</code> is a symlink to the most recent run.</li>
 <li><strong>HYDRA_FULL_ERROR=1</strong>: Set this variable to get full Python tracebacks instead of truncated Hydra error messages, which is useful for debugging.</li>
